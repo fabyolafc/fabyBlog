@@ -1,0 +1,9 @@
+.config-wrap {
+  max-width: 720px;
+}
+
+.field input:disabled {
+  background: var(--paper-2);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}

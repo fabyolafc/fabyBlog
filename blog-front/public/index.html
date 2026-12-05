@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#8c1c2c" />
+    <meta name="description" content="Faby Blog — o caderno de ideias, leituras e pensamentos de Fabyola Campos." />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/fotoAutora.jpeg" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <title>Faby Blog</title>
+    <script>
+      // aplica o tema salvo antes da página aparecer (evita "piscar")
+      (function () {
+        try {
+          // padrão: tema claro (o escuro só se a pessoa escolher no botão)
+          var t = localStorage.getItem('fabyblog:tema') === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>Você precisa habilitar o JavaScript para usar este site.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

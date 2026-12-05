@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  # react-scripts 4 não roda no Node 17+ sem este flag (erro ERR_OSSL_EVP_UNSUPPORTED)
+  NODE_VERSION = "18"
+  NODE_OPTIONS = "--openssl-legacy-provider"
+  CI = "false"
