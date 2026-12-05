@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://fabyblog.netlify.app"><b>🌐 Acessar o blog</b></a> ·
-  <a href="https://bloggpessoal-backend.onrender.com">⚙️ API</a>
+  <a href="https://fabyblogg.onrender.com">⚙️ API</a>
 </p>
 
 <p align="center">

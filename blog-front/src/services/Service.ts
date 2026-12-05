@@ -4,7 +4,7 @@ import { addId, addToken } from '../store/tokens/actions';
 import { marcarSessaoExpirada } from '../utils/notify';
 
 export const api = axios.create({
-    baseURL: 'https://bloggpessoal-backend.onrender.com'
+    baseURL: 'https://fabyblogg.onrender.com'
 })
 
 // Se o token expirar (401/403 numa requisição autenticada), encerra a sessão
