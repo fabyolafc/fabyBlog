@@ -70,7 +70,7 @@ FabyBlog/
 │       ├── repository/      # Acesso ao banco
 │       ├── seguranca/       # Spring Security
 │       └── service/         # Regras de negócio de usuário
-└── blog-react/              # Front-end (React + TypeScript)
+└── blog-front/              # Front-end (React + TypeScript)
     ├── public/
     └── src/
         ├── components/      # Navbar, Footer, postagens, temas e UI
@@ -125,56 +125,9 @@ Com a API rodando, a documentação interativa (Swagger) fica disponível na rai
 
 ---
 
-## 🚀 Como rodar localmente
-
-### Back-end
-
-**Pré-requisitos:** Java 17 e um banco MySQL.
-
-Defina as variáveis de ambiente do perfil `dev` (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) e rode:
-
-```bash
-cd blog-back
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-As tabelas são criadas automaticamente. Para rodar os testes (banco H2 em memória):
-
-```bash
-./mvnw test
-```
-
-### Front-end
-
-**Pré-requisitos:** Node.js 16+ e npm.
-
-```bash
-cd blog-react
-npm install
-npm start
-```
-
-> **Node 17 ou superior:** o `react-scripts 4` precisa da opção de OpenSSL legado.
->
-> - PowerShell: `$env:NODE_OPTIONS='--openssl-legacy-provider'; npm start`
-> - Bash: `NODE_OPTIONS=--openssl-legacy-provider npm start`
-
-Acesse **http://localhost:3000**.
-
-> ☕ A API está no plano gratuito do Render e "dorme" quando fica parada — a primeira requisição pode levar até 1 minuto.
-
----
-
-## ☁️ Deploy
-
-- **Back-end:** Render, a partir do `Dockerfile`, com o perfil `prod` (PostgreSQL no Neon). Variáveis: `JDBC_DATASOURCE_URL`, `DB_USERNAME`, `DB_PASSWORD` (a porta vem de `PORT`).
-- **Front-end:** Netlify.
-
----
-
 ## 👩🏽‍💻 Autora
 
-<img src="blog-react/public/fotoAutora.jpeg" alt="Fabyola Campos" width="110" align="left" style="border-radius:50%; margin-right:16px"/>
+<img src="blog-front/public/fotoAutora.jpeg" alt="Fabyola Campos" width="110" align="left" style="border-radius:50%; margin-right:16px"/>
 
 **Fabyola Campos**
 
