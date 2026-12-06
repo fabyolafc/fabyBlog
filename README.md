@@ -121,8 +121,6 @@ Apenas cadastro e login são públicos; as demais rotas exigem o cabeçalho `Aut
 | **Postagens** `/postagens` | `GET /` · `GET /{id}` · `GET /titulo/{titulo}` · `POST /` · `PUT /` · `DELETE /{id}` |
 | **Temas** `/temas` | `GET /` · `GET /{id}` · `GET /descricao/{descricao}` · `POST /` · `PUT /` · `DELETE /{id}` |
 
-Com a API rodando, a documentação interativa (Swagger) fica disponível na raiz: http://localhost:8080
-
 ---
 
 ## 👩🏽‍💻 Autora
