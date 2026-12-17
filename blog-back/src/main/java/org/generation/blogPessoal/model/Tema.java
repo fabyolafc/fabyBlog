@@ -2,7 +2,6 @@ package org.generation.blogPessoal.model;
 
 import java.util.List;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -26,7 +25,7 @@ public class Tema{
 		@NotBlank(message = "O atributo Descrição é obrigatório e não pode conter espaços em branco")
 		private String descricao;
 		
-		@OneToMany(mappedBy = "tema", cascade = CascadeType.REMOVE)
+		@OneToMany(mappedBy = "tema")
 		@JsonIgnoreProperties("tema")
 		private List<Postagem> postagem;
 		

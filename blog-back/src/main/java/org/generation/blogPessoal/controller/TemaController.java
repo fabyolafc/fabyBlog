@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import org.generation.blogPessoal.model.Tema;
+import org.generation.blogPessoal.repository.PostagemRepository;
 import org.generation.blogPessoal.repository.TemaRepository;
 
 @RestController
@@ -27,6 +28,9 @@ public class TemaController {
 
 	@Autowired
 	private TemaRepository temaRepository;
+
+	@Autowired
+	private PostagemRepository postagemRepository;
 
 	@GetMapping
 	public ResponseEntity<List<Tema>> getAll() {
@@ -62,15 +66,19 @@ public class TemaController {
 
 	}
 
+	/** Um tema com postagens não pode ser apagado (409). */
 	@DeleteMapping("/{id}")
-	public ResponseEntity<?> deletePostagem(@PathVariable Long id) {
-		
-		return temaRepository.findById(id)
-				.map(resposta -> {
-					temaRepository.deleteById(id);
-					return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-				})
-				.orElse(ResponseEntity.notFound().build());
+	public ResponseEntity<Void> deleteTema(@PathVariable Long id) {
+
+		if (!temaRepository.existsById(id))
+			return ResponseEntity.notFound().build();
+
+		if (postagemRepository.existsByTemaId(id))
+			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+
+		temaRepository.deleteById(id);
+
+		return ResponseEntity.noContent().build();
 	}
 
 }

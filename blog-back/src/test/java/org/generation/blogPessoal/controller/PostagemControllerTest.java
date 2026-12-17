@@ -127,4 +127,23 @@ public class PostagemControllerTest {
 		assertEquals(AUTORA, autorNoBanco(id));
 	}
 
+	@Test
+	@DisplayName("Tema com postagens não pode ser apagado; tema vazio pode")
+	void temaComPostagensNaoEhApagado() {
+		Long id = enviar(AUTORA, HttpMethod.POST, 0L, "Título original").getBody().getId();
+
+		assertEquals(409, apagarTema());
+		assertTrue(postagemRepository.existsById(id));
+		assertTrue(temaRepository.existsById(tema.getId()));
+
+		assertEquals(204, apagar(AUTORA, id));
+		assertEquals(204, apagarTema());
+		assertFalse(temaRepository.existsById(tema.getId()));
+	}
+
+	private int apagarTema() {
+		return rest.withBasicAuth(OUTRA, SENHA)
+				.exchange("/temas/" + tema.getId(), HttpMethod.DELETE, null, Void.class).getStatusCodeValue();
+	}
+
 }

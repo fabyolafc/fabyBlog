@@ -52,7 +52,7 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 - 📖 **Página de leitura** do post completo, com letra capitular e tempo estimado de leitura
 - 🔎 **Busca** por título ou texto (ignora acentos) + **filtro por tema**
 - 📝 **Rascunho automático** e **contador de caracteres** ao escrever
-- 🏷️ **Temas**: CRUD completo exibido como post-its em um mural
+- 🏷️ **Temas**: CRUD completo exibido como post-its em um mural — temas com postagens não podem ser apagados
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
 - 🌙 **Modo noturno** (o site lembra a sua escolha)
 - 📱 **Totalmente responsivo**, com página 404 personalizada, toasts e estados de carregamento
