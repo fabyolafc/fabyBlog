@@ -1,7 +1,9 @@
 package org.generation.blogPessoal.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.Map;
 import java.util.Optional;
 
 import org.generation.blogPessoal.model.UserLogin;
@@ -29,6 +31,9 @@ import org.springframework.http.ResponseEntity;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class UsuarioControllerTest {
 
+	private static final String EMAIL_LOGADO = "logado@email.com.br";
+	private static final String SENHA_LOGADO = "senha12345";
+
 	/**
 	 * Injeta um objeto da Classe TestRestTemplate, responsável por fazer requisições HTTP (semelhante ao Postman)
 	 */
@@ -50,6 +55,8 @@ public class UsuarioControllerTest {
 
 		usuarioRepository.deleteAll();
 
+		usuarioService.cadastrarUsuario(new Usuario(0L, "Usuário Logado", EMAIL_LOGADO, SENHA_LOGADO, ""));
+
 	}
 
 	@Test
@@ -60,8 +67,9 @@ public class UsuarioControllerTest {
 		/**
 		 * Cria um objeto da Classe Usuario e insere dentro de um Objeto da Classe HttpEntity (Entidade HTTP)
 		 */
-		HttpEntity<Usuario> corpoRequisicao = new HttpEntity<Usuario>(new Usuario(0L, 
-			"Paulo Antunes", "paulo_antunes@email.com.br", "13465278", "https://i.imgur.com/JR7kUFU.jpg"));
+		Usuario usuario = new Usuario(0L, 
+			"Paulo Antunes", "paulo_antunes@email.com.br", "13465278", "https://i.imgur.com/JR7kUFU.jpg");
+		HttpEntity<Map<String, Object>> corpoRequisicao = new HttpEntity<>(corpo(usuario));
 
 		/**
 		 * Cria um Objeto da Classe ResponseEntity (corpoResposta), que receberá a Resposta da Requisição que será 
@@ -84,14 +92,14 @@ public class UsuarioControllerTest {
 		 * é igual ao Atributo Nome do Objeto da Classe Usuario Retornado no Corpo da Resposta
 		 * Se for verdadeiro, o teste passa, senão o teste falha.
 		 */
-		assertEquals(corpoRequisicao.getBody().getNome(), corpoResposta.getBody().getNome());
+		assertEquals(usuario.getNome(), corpoResposta.getBody().getNome());
 
 		/**
 		 * Verifica se o Atributo Usuario do Objeto da Classe Usuario retornado no Corpo da Requisição 
 		 * é igual ao Atributo Usuario do Objeto da Classe Usuario Retornado no Corpo da Resposta
 		 * Se for verdadeiro, o teste passa, senão o teste falha.
 		 */
-		assertEquals(corpoRequisicao.getBody().getUsuario(), corpoResposta.getBody().getUsuario());
+		assertEquals(usuario.getUsuario(), corpoResposta.getBody().getUsuario());
 	}
 
 	@Test
@@ -109,8 +117,9 @@ public class UsuarioControllerTest {
 		 * Cria o mesmo objeto da Classe Usuario que foi persistido no Banco de dados na linha anterior para
 		 * simular uma duplicação de usuário e insere dentro de um Objeto da Classe HttpEntity (Entidade HTTP)
 		 */
-		HttpEntity<Usuario> corpoRequisicao = new HttpEntity<Usuario>(new Usuario(0L, 
-			"Maria da Silva", "maria_silva@email.com.br", "13465278", "https://i.imgur.com/T12NIp9.jpg"));
+		Usuario usuario = new Usuario(0L, 
+			"Maria da Silva", "maria_silva@email.com.br", "13465278", "https://i.imgur.com/T12NIp9.jpg");
+		HttpEntity<Map<String, Object>> corpoRequisicao = new HttpEntity<>(corpo(usuario));
 
 		/**
 		 * Cria um Objeto da Classe ResponseEntity (corpoResposta), que receberá a Resposta da Requisição que será 
@@ -156,7 +165,7 @@ public class UsuarioControllerTest {
 		/**
 		 * Insere o objeto da Classe Usuario (usuarioUpdate) dentro de um Objeto da Classe HttpEntity (Entidade HTTP)
 		 */
-		HttpEntity<Usuario> corpoRequisicao = new HttpEntity<Usuario>(usuarioUpdate);
+		HttpEntity<Map<String, Object>> corpoRequisicao = new HttpEntity<>(corpo(usuarioUpdate));
 
 		/**
 		 * Cria um Objeto da Classe ResponseEntity (corpoResposta), que receberá a Resposta da Requisição que será 
@@ -166,13 +175,13 @@ public class UsuarioControllerTest {
 		 * HTTP criada acima (corpoRequisicao) e a Classe de retornos da Resposta (Usuario).
 		 * 
 		 * Observe que o Método Atualizar não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o usuário em memória, criado na BasicSecurityConfig.
+		 * Método withBasicAuth para autenticar o próprio usuário que será atualizado.
 		 * 
-		 * Usuário: root
-		 * Senha: root
+		 * Usuário: juliana_andrews@email.com.br
+		 * Senha: juliana123
 		 */
 		ResponseEntity<Usuario> corpoResposta = testRestTemplate
-			.withBasicAuth("root", "root")
+			.withBasicAuth("juliana_andrews@email.com.br", "juliana123")
 			.exchange("/usuarios/atualizar", HttpMethod.PUT, corpoRequisicao, Usuario.class);
 
 		/**
@@ -186,14 +195,14 @@ public class UsuarioControllerTest {
 		 * é igual ao Atributo Nome do Objeto da Classe Usuario Retornado no Corpo da Resposta
 		 * Se for verdadeiro, o teste passa, senão o teste falha.
 		 */
-		assertEquals(corpoRequisicao.getBody().getNome(), corpoResposta.getBody().getNome());
+		assertEquals(usuarioUpdate.getNome(), corpoResposta.getBody().getNome());
 
 		/**
 		 * Verifica se o Atributo Usuario do Objeto da Classe Usuario retornado no Corpo da Requisição 
 		 * é igual ao Atributo Usuario do Objeto da Classe Usuario Retornado no Corpo da Resposta
 		 * Se for verdadeiro, o teste passa, senão o teste falha.
 		 */
-		assertEquals(corpoRequisicao.getBody().getUsuario(), corpoResposta.getBody().getUsuario());
+		assertEquals(usuarioUpdate.getUsuario(), corpoResposta.getBody().getUsuario());
 	}
 
 	@Test
@@ -219,13 +228,13 @@ public class UsuarioControllerTest {
 		 * (String), porquê a lista de Usuários será do tipo String.
 		 * 
 		 * Observe que o Método All não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o usuário em memória, criado na BasicSecurityConfig.
+		 * Método withBasicAuth para autenticar o usuário cadastrado no método start().
 		 * 
-		 * Usuário: root
-		 * Senha: root
+		 * Usuário: EMAIL_LOGADO
+		 * Senha: SENHA_LOGADO
 		 */
 		ResponseEntity<String> resposta = testRestTemplate
-			.withBasicAuth("root", "root")
+			.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
 			.exchange("/usuarios/all", HttpMethod.GET, null, String.class);
 
 		/**
@@ -264,13 +273,13 @@ public class UsuarioControllerTest {
 		 * Para obtero Id de forma automática, foi utilizado o método getId() do Objeto usuarioBusca.
 		 * 
 		 * Observe que o Método All não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o usuário em memória, criado na BasicSecurityConfig.
+		 * Método withBasicAuth para autenticar o usuário cadastrado no método start().
 		 * 
-		 * Usuário: root
-		 * Senha: root
+		 * Usuário: EMAIL_LOGADO
+		 * Senha: SENHA_LOGADO
 		 */
 		ResponseEntity<String> resposta = testRestTemplate
-				.withBasicAuth("root", "root")
+				.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
 				.exchange("/usuarios/" + usuarioBusca.get().getId(), HttpMethod.GET, null, String.class);
 		
 		/**
@@ -316,5 +325,56 @@ public class UsuarioControllerTest {
 		 */
 		assertEquals(HttpStatus.OK, corpoResposta.getStatusCode());
 
+	}
+
+	@Test
+	@Order(7)
+	@DisplayName("Não deve permitir alterar a conta de outra pessoa")
+	public void naoDeveAtualizarOutroUsuario() {
+
+		Usuario outro = usuarioService.cadastrarUsuario(new Usuario(0L,
+			"Outra Pessoa", "outra@email.com.br", "senhaoutra1", "")).get();
+
+		ResponseEntity<String> resposta = testRestTemplate
+			.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
+			.exchange("/usuarios/atualizar", HttpMethod.PUT, new HttpEntity<>(corpo(new Usuario(outro.getId(),
+				"Invasor", "outra@email.com.br", "senhainvasor", ""))), String.class);
+
+		assertEquals(HttpStatus.FORBIDDEN, resposta.getStatusCode());
+		assertEquals("Outra Pessoa", usuarioRepository.findById(outro.getId()).get().getNome());
+	}
+
+	@Test
+	@Order(8)
+	@DisplayName("Cadastro com id existente não sobrescreve a conta")
+	public void cadastroNaoSobrescreveConta() {
+
+		Usuario vitima = usuarioService.cadastrarUsuario(new Usuario(0L,
+			"Vítima", "vitima@email.com.br", "senhavitima1", "")).get();
+
+		ResponseEntity<String> resposta = testRestTemplate.postForEntity("/usuarios/cadastrar",
+			corpo(new Usuario(vitima.getId(), "Invasor", "invasor@email.com.br", "senhainvasor", "")), String.class);
+
+		assertEquals(HttpStatus.CREATED, resposta.getStatusCode());
+		assertEquals("vitima@email.com.br", usuarioRepository.findById(vitima.getId()).get().getUsuario());
+	}
+
+	@Test
+	@Order(9)
+	@DisplayName("As respostas não devem conter a senha")
+	public void naoDeveDevolverSenha() {
+
+		TestRestTemplate logado = testRestTemplate.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO);
+
+		// "$2a$" é o prefixo dos hashes BCrypt
+		assertFalse(logado.getForObject("/usuarios/all", String.class).contains("$2a$"));
+		assertFalse(testRestTemplate.postForObject("/usuarios/logar",
+			Map.of("usuario", EMAIL_LOGADO, "senha", SENHA_LOGADO), String.class).contains("$2a$"));
+	}
+
+	/** A senha não é serializada em Usuario, então o corpo da requisição é montado à parte. */
+	private static Map<String, Object> corpo(Usuario usuario) {
+		return Map.of("id", usuario.getId(), "nome", usuario.getNome(), "usuario", usuario.getUsuario(),
+			"senha", usuario.getSenha(), "foto", usuario.getFoto());
 	}
 }

@@ -69,6 +69,9 @@ public class UsuarioService {
 		 * of​ -> Retorna um Optional com o valor fornecido, mas o valor não pode ser nulo. 
 		 * Se não tiver certeza de que o valor não é nulo use ofNullable.
 		 */
+		// Ignora o id recebido: com um id existente, o save sobrescreveria a conta de outra pessoa
+		usuario.setId(null);
+
 		return Optional.of(usuarioRepository.save(usuario));
 	
 	}
@@ -84,8 +87,16 @@ public class UsuarioService {
 	 *  retorna false.
 	 * 
 	 */
-	public Optional<Usuario> atualizarUsuario(Usuario usuario) {
-		
+	public Optional<Usuario> atualizarUsuario(Usuario usuario, String emailLogado) {
+
+		// Cada pessoa só pode alterar a própria conta
+		boolean donoDaConta = usuarioRepository.findByUsuario(emailLogado)
+				.filter(logado -> logado.getId().equals(usuario.getId()))
+				.isPresent();
+
+		if (!donoDaConta)
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar a própria conta!");
+
 		if(usuarioRepository.findById(usuario.getId()).isPresent()) {
 			
 			/**
@@ -98,7 +109,7 @@ public class UsuarioService {
 			 * diferente do usuário do Id do Usuário enviado na requisição, a Atualização dos 
 			 * dados do Usuário não pode ser realizada.
 			 */
-			if ( (buscaUsuario.isPresent()) && ( buscaUsuario.get().getId() != usuario.getId()))
+			if ( (buscaUsuario.isPresent()) && !buscaUsuario.get().getId().equals(usuario.getId()))
 				throw new ResponseStatusException(
 						HttpStatus.BAD_REQUEST, "Usuário já existe!", null);
 
@@ -174,7 +185,7 @@ public class UsuarioService {
 				usuarioLogin.get().setNome(usuario.get().getNome());
 				usuarioLogin.get().setFoto(usuario.get().getFoto());
 				usuarioLogin.get().setToken(gerarBasicToken(usuarioLogin.get().getUsuario(), usuarioLogin.get().getSenha()));
-				usuarioLogin.get().setSenha(usuario.get().getSenha());
+				usuarioLogin.get().setSenha(null);
 
 				/**
 				 * Retorna o objeto usarioLogin atualizado para a classe UsuarioController.

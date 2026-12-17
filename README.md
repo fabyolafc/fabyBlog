@@ -45,6 +45,8 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 ### Funcionalidades
 
 - 🔐 **Cadastro e login** com autenticação por token — a sessão continua ativa ao atualizar a página
+- 🔑 **Redefinição de senha** com código enviado por e-mail
+- 🖼️ **Foto de perfil** escolhida da galeria
 - ⏳ **Sessão expirada**: logout automático com aviso
 - ✍️ **Postagens**: criar, listar, editar e apagar — editar/apagar aparecem só para a autora do post
 - 📖 **Página de leitura** do post completo, com letra capitular e tempo estimado de leitura
@@ -113,11 +115,11 @@ Usuario 1 ──── N Postagem N ──── 1 Tema
 
 ## 🔌 Endpoints da API
 
-Apenas cadastro e login são públicos; as demais rotas exigem o cabeçalho `Authorization` com o token retornado no login.
+Apenas cadastro, login e redefinição de senha são públicos; as demais rotas exigem o cabeçalho `Authorization` com o token retornado no login.
 
 | Recurso | Rotas |
 |---|---|
-| **Usuários** `/usuarios` | `POST /cadastrar` · `POST /logar` · `GET /all` · `GET /{id}` · `PUT /atualizar` |
+| **Usuários** `/usuarios` | `POST /cadastrar` · `POST /logar` · `POST /esqueci-senha` · `POST /redefinir-senha` · `GET /all` · `GET /{id}` · `PUT /atualizar` |
 | **Postagens** `/postagens` | `GET /` · `GET /{id}` · `GET /titulo/{titulo}` · `POST /` · `PUT /` · `DELETE /{id}` |
 | **Temas** `/temas` | `GET /` · `GET /{id}` · `GET /descricao/{descricao}` · `POST /` · `PUT /` · `DELETE /{id}` |
 

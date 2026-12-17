@@ -1,0 +1,18 @@
+.foto-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.foto-picker img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--paper-3);
+}
+
+.foto-picker .btn {
+  border: 1.5px dashed var(--paper-3);
+}

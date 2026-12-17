@@ -4,7 +4,7 @@ import { addId, addToken } from '../store/tokens/actions';
 import { marcarSessaoExpirada } from '../utils/notify';
 
 export const api = axios.create({
-    baseURL: 'https://fabyblogg.onrender.com'
+    baseURL: process.env.REACT_APP_API_URL || 'https://fabyblogg.onrender.com'
 })
 
 // Se o token expirar (401/403 numa requisição autenticada), encerra a sessão
@@ -30,6 +30,14 @@ export const cadastroUsuario = async (url: any, dados: any, setDado: any) => {
 export const login = async (url: any, dados: any, setDado: any) => {
     const resposta = await api.post(url, dados)
     setDado(resposta.data)
+}
+
+export const solicitarCodigoSenha = async (usuario: string) => {
+    await api.post('/usuarios/esqueci-senha', { usuario })
+}
+
+export const redefinirSenha = async (usuario: string, codigo: string, senha: string) => {
+    await api.post('/usuarios/redefinir-senha', { usuario, codigo, senha })
 }
 
 export const busca = async (url: any, setDado: any, header: any) => {

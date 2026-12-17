@@ -86,6 +86,9 @@ function Login() {
                                 required
                             />
                         </div>
+                        <p className="auth-forgot">
+                            <Link to="/esqueci-senha">Esqueci minha senha</Link>
+                        </p>
 
                         <button className="btn btn-primary btn-block" type="submit" disabled={carregando}>
                             {carregando ? <span className="loading-dots">Entrando</span> : 'Entrar'}

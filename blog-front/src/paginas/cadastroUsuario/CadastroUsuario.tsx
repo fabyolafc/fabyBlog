@@ -5,6 +5,7 @@ import { TokenState } from '../../store/tokens/tokensReducer';
 import User from '../../models/User';
 import { cadastroUsuario } from '../../services/Service';
 import { notify } from '../../utils/notify';
+import FotoPicker from '../../components/ui/FotoPicker';
 import AuthCover from '../login/AuthCover';
 import '../login/Login.css';
 
@@ -76,10 +77,7 @@ function CadastroUsuario() {
                             <label htmlFor="usuario">E-mail</label>
                             <input id="usuario" name="usuario" type="email" placeholder="voce@email.com" autoComplete="email" value={user.usuario} onChange={updatedModel} required />
                         </div>
-                        <div className="field">
-                            <label htmlFor="foto">Foto (link)</label>
-                            <input id="foto" name="foto" type="url" placeholder="https://... (opcional)" value={user.foto} onChange={updatedModel} />
-                        </div>
+                        <FotoPicker foto={user.foto} onChange={(foto) => setUser((atual) => ({ ...atual, foto }))} />
                         <div className="field-row">
                             <div className="field">
                                 <label htmlFor="senha">Senha</label>

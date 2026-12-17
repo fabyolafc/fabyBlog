@@ -2,6 +2,7 @@ import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { buscaId, put } from '../../services/Service';
 import { useAuth } from '../../hooks/useAuth';
 import { notify } from '../../utils/notify';
+import FotoPicker from '../../components/ui/FotoPicker';
 import User from '../../models/User';
 
 interface AtualizaUsuarioProps {
@@ -68,10 +69,7 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
                 <input id="email" value={user.usuario} disabled />
                 <span className="hint">O e-mail não pode ser alterado.</span>
             </div>
-            <div className="field">
-                <label htmlFor="foto">Foto (link)</label>
-                <input id="foto" name="foto" type="url" placeholder="https://..." value={user.foto || ''} onChange={updatedModel} />
-            </div>
+            <FotoPicker foto={user.foto || ''} onChange={(foto) => setUser((atual) => ({ ...atual, foto }))} />
             <div className="field-row">
                 <div className="field">
                     <label htmlFor="senha">Nova senha</label>

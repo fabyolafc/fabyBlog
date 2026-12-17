@@ -1,13 +1,17 @@
 package org.generation.blogPessoal.controller;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
 import javax.validation.Valid;
 
+import org.generation.blogPessoal.model.EsqueciSenhaRequest;
+import org.generation.blogPessoal.model.RedefinirSenhaRequest;
 import org.generation.blogPessoal.model.UserLogin;
 import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.service.RedefinicaoSenhaService;
 import org.generation.blogPessoal.service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,6 +33,9 @@ public class UsuarioController {
 
 	@Autowired
 	private UsuarioService usuarioService;
+
+	@Autowired
+	private RedefinicaoSenhaService redefinicaoSenhaService;
 
 	@Autowired
 	private UsuarioRepository usuarioRepository;
@@ -64,10 +71,24 @@ public class UsuarioController {
 	}
 
 	@PutMapping("/atualizar")
-	public ResponseEntity<Usuario> putUsuario(@Valid @RequestBody Usuario usuario) {
-		return usuarioService.atualizarUsuario(usuario)
+	public ResponseEntity<Usuario> putUsuario(@Valid @RequestBody Usuario usuario, Principal principal) {
+		return usuarioService.atualizarUsuario(usuario, principal.getName())
 			.map(resposta -> ResponseEntity.status(HttpStatus.OK).body(resposta))
 			.orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+	}
+
+	/** Responde sempre 204, exista ou não o cadastro. */
+	@PostMapping("/esqueci-senha")
+	public ResponseEntity<Void> esqueciSenha(@Valid @RequestBody EsqueciSenhaRequest pedido) {
+		redefinicaoSenhaService.solicitar(pedido.getUsuario());
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/redefinir-senha")
+	public ResponseEntity<Void> redefinirSenha(@Valid @RequestBody RedefinirSenhaRequest pedido) {
+		return redefinicaoSenhaService.redefinir(pedido.getUsuario(), pedido.getCodigo(), pedido.getSenha())
+			? ResponseEntity.noContent().build()
+			: ResponseEntity.badRequest().build();
 	}
 
 }
