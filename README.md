@@ -45,7 +45,7 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 ### Funcionalidades
 
 - 🔐 **Cadastro e login** com autenticação por token — a sessão continua ativa ao atualizar a página
-- 🔑 **Redefinição de senha** com código enviado por e-mail
+- 🔑 **Redefinição de senha** com código de 6 dígitos enviado por e-mail, válido por 15 minutos
 - 🖼️ **Foto de perfil** escolhida da galeria
 - ⏳ **Sessão expirada**: logout automático com aviso
 - ✍️ **Postagens**: criar, listar, editar e apagar — editar/apagar aparecem só para a autora do post
@@ -71,14 +71,14 @@ FabyBlog/
 │       ├── model/           # Entidades JPA
 │       ├── repository/      # Acesso ao banco
 │       ├── seguranca/       # Spring Security
-│       └── service/         # Regras de negócio de usuário
+│       └── service/         # Usuários, redefinição de senha e envio de e-mail
 └── blog-front/              # Front-end (React + TypeScript)
     ├── public/
     └── src/
         ├── components/      # Navbar, Footer, postagens, temas e UI
         ├── hooks/           # useAuth
         ├── models/          # Interfaces TypeScript
-        ├── paginas/         # Login, Cadastro, Home, Perfil, Configurações
+        ├── paginas/         # Login, Cadastro, Redefinir senha, Home, Perfil, Configurações
         ├── services/        # Axios e chamadas à API
         ├── store/           # Redux (token e id)
         └── utils/           # Notificações e datas
@@ -95,6 +95,7 @@ FabyBlog/
 | PostgreSQL (prod) · MySQL (dev) · H2 (testes) | Redux + React Redux |
 | Springdoc OpenAPI (Swagger) | Axios |
 | Maven · Docker | React Toastify · MUI Icons |
+| E-mail: [Brevo](https://www.brevo.com) (API HTTP) · SMTP do Gmail (local) | |
 | Deploy: [Render](https://render.com) + [Neon](https://neon.tech) | CSS puro com design tokens · Deploy: [Netlify](https://www.netlify.com/) |
 
 ---
@@ -122,6 +123,22 @@ Apenas cadastro, login e redefinição de senha são públicos; as demais rotas 
 | **Usuários** `/usuarios` | `POST /cadastrar` · `POST /logar` · `POST /esqueci-senha` · `POST /redefinir-senha` · `GET /all` · `GET /{id}` · `PUT /atualizar` |
 | **Postagens** `/postagens` | `GET /` · `GET /{id}` · `GET /titulo/{titulo}` · `POST /` · `PUT /` · `DELETE /{id}` |
 | **Temas** `/temas` | `GET /` · `GET /{id}` · `GET /descricao/{descricao}` · `POST /` · `PUT /` · `DELETE /{id}` |
+
+---
+
+## ✉️ Envio de e-mail
+
+O código de redefinição de senha sai pela **API HTTP do Brevo** em produção, porque o plano gratuito do Render
+[bloqueia as portas de SMTP](https://render.com/docs/free). Sem `BREVO_API_KEY`, a API usa o SMTP do Gmail.
+
+| Variável | Uso |
+|---|---|
+| `BREVO_API_KEY` | Chave de API do Brevo, com permissão para e-mails transacionais |
+| `MAIL_USERNAME` | E-mail remetente (verificado no Brevo); no SMTP, também é o login |
+| `MAIL_PASSWORD` | Senha de app do Gmail, só para o envio por SMTP |
+
+As variáveis ficam no painel do Render ou, localmente, em `blog-back/.env`, que não vai para o git. Como a chave do Brevo
+expira após 90 dias sem uso, a API faz uma consulta com ela a cada inicialização e registra no log se foi aceita.
 
 ---
 
