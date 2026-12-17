@@ -1,6 +1,7 @@
 package org.generation.blogPessoal.service;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -46,6 +47,32 @@ public class EmailServiceTest {
 
 		brevo.getServer().verify();
 		verifyNoInteractions(smtp);
+	}
+
+	@Test
+	@DisplayName("Ao iniciar, consulta o Brevo com a chave sem enviar e-mail")
+	void mantemChaveEmUso() {
+		EmailService servico = servico("chave-teste");
+		brevo.getServer().expect(requestTo("https://api.brevo.com/v3/smtp/statistics/events?limit=1"))
+				.andExpect(method(HttpMethod.GET))
+				.andExpect(header("api-key", "chave-teste"))
+				.andRespond(withStatus(HttpStatus.OK));
+
+		servico.manterChaveBrevoEmUso();
+
+		brevo.getServer().verify();
+		verifyNoInteractions(smtp);
+	}
+
+	@Test
+	@DisplayName("Chave recusada não impede a API de iniciar")
+	void chaveRecusadaNaoDerrubaApi() {
+		EmailService servico = servico("chave-invalida");
+		brevo.getServer().expect(requestTo("https://api.brevo.com/v3/smtp/statistics/events?limit=1"))
+				.andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+
+		assertDoesNotThrow(servico::manterChaveBrevoEmUso);
+		brevo.getServer().verify();
 	}
 
 	@Test

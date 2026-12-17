@@ -7,9 +7,12 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -27,6 +30,7 @@ public class EmailService {
 
 	private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 	private static final String BREVO_URL = "https://api.brevo.com/v3/smtp/email";
+	private static final String BREVO_CONSULTA_URL = "https://api.brevo.com/v3/smtp/statistics/events?limit=1";
 	private static final String NOME_REMETENTE = "Faby Blog";
 
 	private final JavaMailSender mailSender;
@@ -43,6 +47,28 @@ public class EmailService {
 				.build();
 		this.remetente = remetente.trim();
 		this.brevoApiKey = brevoApiKey.trim();
+	}
+
+	/**
+	 * A chave do Brevo expira após 90 dias sem uso. Uma consulta a cada inicialização a mantém
+	 * em uso (no plano gratuito, o Render religa a API quando alguém visita o site) e ainda
+	 * mostra no log se a chave está funcionando.
+	 */
+	@Async
+	@EventListener(ApplicationReadyEvent.class)
+	public void manterChaveBrevoEmUso() {
+
+		if (brevoApiKey.isEmpty()) {
+			log.info("BREVO_API_KEY não definida: e-mails serão enviados por SMTP");
+			return;
+		}
+
+		try {
+			restTemplate.exchange(BREVO_CONSULTA_URL, HttpMethod.GET, new HttpEntity<>(cabecalhosBrevo()), Void.class);
+			log.info("Chave do Brevo aceita");
+		} catch (RuntimeException e) {
+			log.error("O Brevo não aceitou a consulta com a BREVO_API_KEY: {}", e.getMessage());
+		}
 	}
 
 	/** Assíncrono para que o tempo de resposta não revele se o e-mail está cadastrado. */
@@ -78,9 +104,8 @@ public class EmailService {
 	}
 
 	private void enviarPorBrevo(String destinatario, String assunto, String texto) {
-		HttpHeaders headers = new HttpHeaders();
+		HttpHeaders headers = cabecalhosBrevo();
 		headers.setContentType(MediaType.APPLICATION_JSON);
-		headers.set("api-key", brevoApiKey);
 
 		Map<String, Object> corpo = Map.of(
 				"sender", Map.of("name", NOME_REMETENTE, "email", remetente),
@@ -90,6 +115,12 @@ public class EmailService {
 				"htmlContent", "<p>" + HtmlUtils.htmlEscape(texto, "UTF-8").replace("\n", "<br>") + "</p>");
 
 		restTemplate.postForEntity(BREVO_URL, new HttpEntity<>(corpo, headers), Void.class);
+	}
+
+	private HttpHeaders cabecalhosBrevo() {
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("api-key", brevoApiKey);
+		return headers;
 	}
 
 }
