@@ -3,6 +3,7 @@ package org.generation.blogPessoal.seguranca;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -11,6 +12,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Classe BasicSecurityConfig
@@ -50,6 +53,9 @@ public class BasicSecurityConfig extends WebSecurityConfigurerAdapter {
 
 	@Autowired
 	private UserDetailsService userDetailsService;
+
+	@Autowired
+	private TokenService tokenService;
 
 	/**
 	 *  Sobrescreve (@Override) o primeiro método Configure, que tem a função 
@@ -120,7 +126,9 @@ public class BasicSecurityConfig extends WebSecurityConfigurerAdapter {
 		 * anyRequest().authenticated() -> Todos os demais endpoints 
 		 * serão autenticados
 		 * 
-		 * httpBasic -> Tipo de autenticação http (Basic Security)
+		 * TokenFilter -> Identifica a pessoa pelo token JWT recebido no login
+		 * 
+		 * exceptionHandling -> Responde 401 quando a rota exige login
 		 * 
 		 * Http Sessions: As sessões HTTP são um recurso que permite 
 		 * que os servidores da Web mantenham a identidade do usuário 
@@ -159,10 +167,16 @@ public class BasicSecurityConfig extends WebSecurityConfigurerAdapter {
 			.antMatchers("/usuarios/cadastrar").permitAll()
 			.antMatchers("/usuarios/esqueci-senha").permitAll()
 			.antMatchers("/usuarios/redefinir-senha").permitAll()
+			// Leitura pública; escrever, curtir e comentar exigem login
+			.antMatchers("/usuarios/all", "/usuarios/eu").authenticated()
+			.antMatchers(HttpMethod.GET, "/postagens/**", "/temas/**", "/midias/*", "/usuarios/*").permitAll()
+			.antMatchers(HttpMethod.GET, "/", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+			.antMatchers("/error").permitAll()
 			.antMatchers(HttpMethod.OPTIONS).permitAll()
 			.anyRequest().authenticated()
-			.and().httpBasic()
-			.and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+			.and().exceptionHandling().authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+			.and().addFilterBefore(new TokenFilter(tokenService), UsernamePasswordAuthenticationFilter.class)
+			.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 			.and().cors()
 			.and().csrf().disable();
 			

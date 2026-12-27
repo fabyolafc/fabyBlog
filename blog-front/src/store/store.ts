@@ -9,7 +9,9 @@ function carregarSessao(): TokenState | undefined {
         const salvo = localStorage.getItem(CHAVE)
         if (!salvo) return undefined
         const dados = JSON.parse(salvo)
-        if (typeof dados.tokens === 'string' && typeof dados.id === 'string') return dados
+        // sessões antigas guardavam a senha no token (Basic): são descartadas
+        if (String(dados.tokens).startsWith('Bearer ') && typeof dados.id === 'string') return dados
+        localStorage.removeItem(CHAVE)
     } catch (e) {
         // navegador sem acesso ao localStorage: segue sem sessão salva
     }

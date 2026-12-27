@@ -54,13 +54,30 @@
 .leitura-texto {
   font-size: 1.1rem;
   line-height: var(--line-h);
-  white-space: pre-line;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 
+/* espaços em múltiplos da pauta, para o texto não sair das linhas */
+.leitura-texto > * {
+  margin: 0 0 var(--line-h);
+}
+
+.leitura-texto h2 {
+  clear: both;
+  font-size: 1.5rem;
+  line-height: var(--line-h);
+}
+
+.leitura-texto blockquote {
+  padding-left: 16px;
+  border-left: 3px solid var(--wine);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
 /* letra capitular, como em livro */
-.leitura-texto::first-letter {
+.leitura-texto > p:first-child::first-letter {
   font-family: var(--font-title);
   float: left;
   font-size: 3.3rem;

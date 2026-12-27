@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import org.generation.blogPessoal.model.Tema;
@@ -33,9 +34,8 @@ public class TemaController {
 	private PostagemRepository postagemRepository;
 
 	@GetMapping
-	public ResponseEntity<List<Tema>> getAll() {
-		return ResponseEntity.ok(temaRepository.findAll());
-
+	public ResponseEntity<List<Tema>> getAll(@RequestParam(defaultValue = "false") boolean comPostagens) {
+		return ResponseEntity.ok(comPostagens ? temaRepository.findAllComPostagens() : temaRepository.findAll());
 	}
 
 	@GetMapping("/{id}")

@@ -3,7 +3,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import User from '../../models/User';
 import { buscaId } from '../../services/Service';
 import { useAuth } from '../../hooks/useAuth';
-import MeusPosts from '../../components/postagens/meusposts/MeusPosts';
+import ListaPostagem from '../../components/postagens/listapostagem/ListaPostagem';
 import ModalPostagem from '../../components/postagens/modalPostagem/ModalPostagem';
 import Modal from '../../components/ui/Modal';
 import AtualizaUsuario from '../config/AtualizaUsuario';
@@ -17,7 +17,7 @@ function Perfil() {
 
   useEffect(() => {
     if (!userId || token === '') return;
-    buscaId(`/usuarios/${userId}`, setUser, header).catch(() => undefined);
+    buscaId('/usuarios/eu', setUser, header).catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, token]);
 
@@ -50,7 +50,19 @@ function Perfil() {
             <h2>Minhas postagens</h2>
           </div>
         </div>
-        <MeusPosts />
+        {userId && (
+          <ListaPostagem
+            embedded
+            autorId={userId}
+            vazio={
+              <div className="empty">
+                <span className="hand">Seu caderno ainda está em branco</span>
+                <p>Escreva a sua primeira postagem!</p>
+                <ModalPostagem />
+              </div>
+            }
+          />
+        )}
       </div>
 
       <Modal open={editando} onClose={fechar} title="Editar perfil">

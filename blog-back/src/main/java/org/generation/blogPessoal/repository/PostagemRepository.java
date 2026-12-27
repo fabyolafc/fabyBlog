@@ -2,9 +2,17 @@ package org.generation.blogPessoal.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.generation.blogPessoal.model.Postagem;
 
@@ -36,7 +44,7 @@ import org.generation.blogPessoal.model.Postagem;
  * 
  */
 @Repository
-public interface PostagemRepository extends JpaRepository<Postagem, Long> {
+public interface PostagemRepository extends JpaRepository<Postagem, Long>, JpaSpecificationExecutor<Postagem> {
 
     /**
 	 * Method Query equivalente a instrução SQL: 
@@ -46,5 +54,17 @@ public interface PostagemRepository extends JpaRepository<Postagem, Long> {
 	public List <Postagem> findAllByTituloContainingIgnoreCase(@Param("titulo") String titulo);
 
 	public boolean existsByTemaId(Long temaId);
+
+	/** Traz tema e autora na mesma consulta */
+	@Override
+	@EntityGraph(attributePaths = { "tema", "usuario" })
+	public Page<Postagem> findAll(Specification<Postagem> filtro, Pageable pagina);
+
+	public List<Postagem> findAllByBuscaIsNull();
+
+	@Modifying
+	@Transactional
+	@Query("update Postagem p set p.busca = :busca where p.id = :id")
+	public void gravarBusca(@Param("id") Long id, @Param("busca") String busca);
 
 }

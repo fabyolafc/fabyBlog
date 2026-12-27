@@ -1,0 +1,72 @@
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.galeria figure {
+  margin: 0;
+}
+
+.galeria button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.galeria button:focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.galeria figcaption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.galeria img,
+.galeria video {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 6px solid #fff;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.galeria video {
+  object-fit: contain;
+  background: #000;
+}
+
+.galeria-unica {
+  grid-template-columns: 1fr;
+}
+
+.galeria-unica img,
+.galeria-unica video {
+  height: auto;
+  max-height: 560px;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .galeria {
+    grid-template-columns: 1fr;
+  }
+
+  .galeria img,
+  .galeria video {
+    height: auto;
+    max-height: 480px;
+  }
+}

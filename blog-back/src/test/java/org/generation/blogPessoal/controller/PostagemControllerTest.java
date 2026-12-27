@@ -76,11 +76,11 @@ public class PostagemControllerTest {
 		corpo.put("tema", Map.of("id", tema.getId()));
 		// sempre se declara como a autora; a API deve ignorar
 		corpo.put("usuario", Map.of("id", autora.getId()));
-		return rest.withBasicAuth(email, SENHA).exchange("/postagens", verbo, new HttpEntity<>(corpo), Postagem.class);
+		return LoginTeste.como(rest, email, SENHA).exchange("/postagens", verbo, new HttpEntity<>(corpo), Postagem.class);
 	}
 
 	private int apagar(String email, Long id) {
-		return rest.withBasicAuth(email, SENHA).exchange("/postagens/" + id, HttpMethod.DELETE, null, Void.class)
+		return LoginTeste.como(rest, email, SENHA).exchange("/postagens/" + id, HttpMethod.DELETE, null, Void.class)
 				.getStatusCodeValue();
 	}
 
@@ -142,7 +142,7 @@ public class PostagemControllerTest {
 	}
 
 	private int apagarTema() {
-		return rest.withBasicAuth(OUTRA, SENHA)
+		return LoginTeste.como(rest, OUTRA, SENHA)
 				.exchange("/temas/" + tema.getId(), HttpMethod.DELETE, null, Void.class).getStatusCodeValue();
 	}
 

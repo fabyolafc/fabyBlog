@@ -1,0 +1,74 @@
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 16px;
+  background: rgba(20, 15, 12, 0.92);
+}
+
+.lightbox figure {
+  margin: 0;
+  max-width: 100%;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100vh - 170px);
+  margin: 0 auto;
+  border-radius: 6px;
+}
+
+.lightbox figcaption {
+  margin-top: 12px;
+  text-align: center;
+  color: #f1e8db;
+}
+
+.lightbox figcaption span {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.lightbox button {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(43, 36, 32, 0.8);
+  color: #fff;
+  cursor: pointer;
+}
+
+.lightbox button:hover {
+  background: var(--wine);
+}
+
+.lightbox button:focus-visible {
+  outline: 3px solid #fff;
+}
+
+.lightbox-fechar {
+  top: 14px;
+  right: 14px;
+}
+
+.lightbox-anterior,
+.lightbox-proxima {
+  top: calc(50% - 23px);
+}
+
+.lightbox-anterior {
+  left: 14px;
+}
+
+.lightbox-proxima {
+  right: 14px;
+}

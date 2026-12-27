@@ -1,92 +1,116 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
-import { normalizar } from '../../../utils/notify';
+import Pagina from '../../../models/Pagina';
 import Postagem from '../../../models/Postagem';
-import { busca } from '../../../services/Service';
+import Tema from '../../../models/Tema';
+import { busca, buscaPostagens } from '../../../services/Service';
 import { useAuth } from '../../../hooks/useAuth';
+import { notify } from '../../../utils/notify';
 import PostCard from '../postCard/PostCard';
 import '../postCard/PostCard.css';
 
 interface ListaPostagemProps {
-  /** quando true, mostra só a grade (usado dentro da Home) */
+  /** quando true, mostra só a grade (usado dentro de outras páginas) */
   embedded?: boolean;
+  /** mostra só as postagens desta pessoa, sem busca nem filtros */
+  autorId?: string;
+  /** o que mostrar quando a pessoa ainda não escreveu nada */
+  vazio?: ReactNode;
 }
 
-function ListaPostagem({ embedded = false }: ListaPostagemProps) {
-  const { token, header } = useAuth(!embedded);
-  const [posts, setPosts] = useState<Postagem[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [filtro, setFiltro] = useState<string>('todos');
-  const [busca_, setBusca] = useState('');
+function ListaPostagem({ embedded = false, autorId, vazio }: ListaPostagemProps) {
+  const { token, header } = useAuth(false);
+  const [resultado, setResultado] = useState<Pagina<Postagem> | null>(null);
+  const [estado, setEstado] = useState<'carregando' | 'ok' | 'erro'>('carregando');
+  const [carregandoMais, setCarregandoMais] = useState(false);
+  const [temas, setTemas] = useState<Tema[]>([]);
+  const [tema, setTema] = useState<number | undefined>();
+  const [digitado, setDigitado] = useState('');
+  const [termo, setTermo] = useState('');
+
+  // espera a pessoa parar de digitar antes de buscar
+  useEffect(() => {
+    const espera = setTimeout(() => setTermo(digitado.trim()), 400);
+    return () => clearTimeout(espera);
+  }, [digitado]);
 
   useEffect(() => {
-    if (token === '') return;
-    setCarregando(true);
-    busca('/postagens', setPosts, header)
-      .catch(() => setPosts([]))
-      .finally(() => setCarregando(false));
+    if (autorId) return;
+    busca('/temas?comPostagens=true', setTemas, {}).catch(() => setTemas([]));
+  }, [autorId]);
+
+  useEffect(() => {
+    let atual = true; // ignora respostas de filtros antigos
+    setEstado('carregando');
+    buscaPostagens({ tema, autor: autorId, busca: termo || undefined }, header)
+      .then((dados) => {
+        if (!atual) return;
+        setResultado(dados);
+        setEstado('ok');
+      })
+      .catch(() => atual && setEstado('erro'));
+    return () => {
+      atual = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, tema, termo, autorId]);
 
-  const temas = useMemo(() => {
-    const set = new Set<string>();
-    posts.forEach((p) => p.tema?.descricao && set.add(p.tema.descricao));
-    return Array.from(set);
-  }, [posts]);
+  async function carregarMais() {
+    if (!resultado) return;
+    const base = resultado;
+    setCarregandoMais(true);
+    try {
+      const proxima = await buscaPostagens(
+        { tema, autor: autorId, busca: termo || undefined, pagina: base.pagina + 1 },
+        header
+      );
+      setResultado((atual) => {
+        if (atual !== base) return atual; // o filtro mudou enquanto carregava
+        const vistos = new Set(base.itens.map((p) => p.id));
+        return { ...proxima, itens: [...base.itens, ...proxima.itens.filter((p) => !vistos.has(p.id))] };
+      });
+    } catch (e) {
+      notify.error('Não foi possível carregar mais postagens.');
+    } finally {
+      setCarregandoMais(false);
+    }
+  }
 
-  const visiveis = useMemo(() => {
-    const termo = normalizar(busca_.trim());
-    return [...posts]
-      .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
-      .filter((p) => filtro === 'todos' || p.tema?.descricao === filtro)
-      .filter((p) => !termo || normalizar(`${p.titulo} ${p.texto}`).includes(termo));
-  }, [posts, filtro, busca_]);
+  const posts = resultado?.itens || [];
+  const filtrando = tema !== undefined || termo !== '';
 
-  const filtrando = filtro !== 'todos' || busca_.trim() !== '';
-
-  const conteudo = (
-    <>
-      {posts.length > 0 && (
-        <div className="search">
-          <SearchIcon />
-          <input
-            type="search"
-            placeholder="Buscar por título ou texto..."
-            aria-label="Buscar postagens"
-            value={busca_}
-            onChange={(e) => setBusca(e.target.value)}
-          />
-        </div>
-      )}
-
-      {temas.length > 0 && (
-        <div className="chips" role="group" aria-label="Filtrar por tema">
-          <button className={`chip ${filtro === 'todos' ? 'active' : ''}`} onClick={() => setFiltro('todos')}>
-            Todos
-          </button>
-          {temas.map((t) => (
-            <button key={t} className={`chip ${filtro === t ? 'active' : ''}`} onClick={() => setFiltro(t)}>
-              #{t}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {carregando ? (
+  function grade() {
+    if (estado === 'carregando') {
+      return (
         <div className="empty">
           <span className="hand loading-dots">Folheando o caderno</span>
+          {!resultado && <p>O servidor pode levar até 1 minuto para acordar ☕</p>}
         </div>
-      ) : visiveis.length === 0 && filtrando ? (
+      );
+    }
+    if (estado === 'erro') {
+      return (
+        <div className="empty">
+          <span className="hand">Não foi possível abrir o caderno…</span>
+          <p>Atualize a página para tentar de novo.</p>
+        </div>
+      );
+    }
+    if (posts.length === 0 && filtrando) {
+      return (
         <div className="empty">
           <span className="hand">Nenhuma página encontrada…</span>
           <p>Tente outra palavra ou outro tema.</p>
-          <button className="btn btn-outline" onClick={() => { setBusca(''); setFiltro('todos'); }}>
+          <button className="btn btn-outline" onClick={() => { setDigitado(''); setTermo(''); setTema(undefined); }}>
             Limpar filtros
           </button>
         </div>
-      ) : visiveis.length === 0 ? (
+      );
+    }
+    if (posts.length === 0) {
+      return vazio ? <>{vazio}</> : (
         <div className="empty">
           <span className="hand">Nenhuma página escrita ainda…</span>
           <p>Que tal começar a primeira?</p>
@@ -94,13 +118,54 @@ function ListaPostagem({ embedded = false }: ListaPostagemProps) {
             <AddIcon /> Escrever postagem
           </Link>
         </div>
-      ) : (
+      );
+    }
+    return (
+      <>
         <div className="post-grid">
-          {visiveis.map((post, i) => (
+          {posts.map((post, i) => (
             <PostCard key={post.id} post={post} index={i} />
           ))}
         </div>
+        {resultado && !resultado.ultima && (
+          <div className="carregar-mais">
+            <button className="btn btn-outline" onClick={carregarMais} disabled={carregandoMais}>
+              {carregandoMais ? <span className="loading-dots">Virando a página</span> : 'Carregar mais'}
+            </button>
+            <span>{posts.length} de {resultado.total}</span>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  const conteudo = (
+    <>
+      {!autorId && temas.length > 0 && (
+        <>
+          <div className="search">
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Buscar por título ou texto..."
+              aria-label="Buscar postagens"
+              value={digitado}
+              onChange={(e) => setDigitado(e.target.value)}
+            />
+          </div>
+          <div className="chips" role="group" aria-label="Filtrar por tema">
+            <button className={`chip ${tema === undefined ? 'active' : ''}`} onClick={() => setTema(undefined)}>
+              Todos
+            </button>
+            {temas.map((t) => (
+              <button key={t.id} className={`chip ${tema === t.id ? 'active' : ''}`} onClick={() => setTema(t.id)}>
+                #{t.descricao}
+              </button>
+            ))}
+          </div>
+        </>
       )}
+      {grade()}
     </>
   );
 
@@ -114,9 +179,11 @@ function ListaPostagem({ embedded = false }: ListaPostagemProps) {
             <span className="eyebrow">todas as páginas</span>
             <h1>Postagens</h1>
           </div>
-          <Link to="/formularioPostagem" className="btn btn-primary">
-            <AddIcon /> Nova postagem
-          </Link>
+          {token !== '' && (
+            <Link to="/formularioPostagem" className="btn btn-primary">
+              <AddIcon /> Nova postagem
+            </Link>
+          )}
         </div>
         {conteudo}
       </div>

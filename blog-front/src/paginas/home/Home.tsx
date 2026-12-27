@@ -15,7 +15,7 @@ function saudacao() {
 }
 
 function Home() {
-    useAuth();
+    useAuth(false);
 
     return (
         <>

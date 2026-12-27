@@ -175,13 +175,12 @@ public class UsuarioControllerTest {
 		 * HTTP criada acima (corpoRequisicao) e a Classe de retornos da Resposta (Usuario).
 		 * 
 		 * Observe que o Método Atualizar não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o próprio usuário que será atualizado.
+		 * LoginTeste.como, para autenticar o próprio usuário que será atualizado.
 		 * 
 		 * Usuário: juliana_andrews@email.com.br
 		 * Senha: juliana123
 		 */
-		ResponseEntity<Usuario> corpoResposta = testRestTemplate
-			.withBasicAuth("juliana_andrews@email.com.br", "juliana123")
+		ResponseEntity<Usuario> corpoResposta = LoginTeste.como(testRestTemplate, "juliana_andrews@email.com.br", "juliana123")
 			.exchange("/usuarios/atualizar", HttpMethod.PUT, corpoRequisicao, Usuario.class);
 
 		/**
@@ -228,13 +227,12 @@ public class UsuarioControllerTest {
 		 * (String), porquê a lista de Usuários será do tipo String.
 		 * 
 		 * Observe que o Método All não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o usuário cadastrado no método start().
+		 * LoginTeste.como, para autenticar o usuário cadastrado no método start().
 		 * 
 		 * Usuário: EMAIL_LOGADO
 		 * Senha: SENHA_LOGADO
 		 */
-		ResponseEntity<String> resposta = testRestTemplate
-			.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
+		ResponseEntity<String> resposta = LoginTeste.como(testRestTemplate, EMAIL_LOGADO, SENHA_LOGADO)
 			.exchange("/usuarios/all", HttpMethod.GET, null, String.class);
 
 		/**
@@ -273,13 +271,12 @@ public class UsuarioControllerTest {
 		 * Para obtero Id de forma automática, foi utilizado o método getId() do Objeto usuarioBusca.
 		 * 
 		 * Observe que o Método All não está liberado de autenticação (Login do usuário), por isso utilizamos o
-		 * Método withBasicAuth para autenticar o usuário cadastrado no método start().
+		 * LoginTeste.como, para autenticar o usuário cadastrado no método start().
 		 * 
 		 * Usuário: EMAIL_LOGADO
 		 * Senha: SENHA_LOGADO
 		 */
-		ResponseEntity<String> resposta = testRestTemplate
-				.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
+		ResponseEntity<String> resposta = LoginTeste.como(testRestTemplate, EMAIL_LOGADO, SENHA_LOGADO)
 				.exchange("/usuarios/" + usuarioBusca.get().getId(), HttpMethod.GET, null, String.class);
 		
 		/**
@@ -335,8 +332,7 @@ public class UsuarioControllerTest {
 		Usuario outro = usuarioService.cadastrarUsuario(new Usuario(0L,
 			"Outra Pessoa", "outra@email.com.br", "senhaoutra1", "")).get();
 
-		ResponseEntity<String> resposta = testRestTemplate
-			.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO)
+		ResponseEntity<String> resposta = LoginTeste.como(testRestTemplate, EMAIL_LOGADO, SENHA_LOGADO)
 			.exchange("/usuarios/atualizar", HttpMethod.PUT, new HttpEntity<>(corpo(new Usuario(outro.getId(),
 				"Invasor", "outra@email.com.br", "senhainvasor", ""))), String.class);
 
@@ -364,7 +360,7 @@ public class UsuarioControllerTest {
 	@DisplayName("As respostas não devem conter a senha")
 	public void naoDeveDevolverSenha() {
 
-		TestRestTemplate logado = testRestTemplate.withBasicAuth(EMAIL_LOGADO, SENHA_LOGADO);
+		TestRestTemplate logado = LoginTeste.como(testRestTemplate, EMAIL_LOGADO, SENHA_LOGADO);
 
 		// "$2a$" é o prefixo dos hashes BCrypt
 		assertFalse(logado.getForObject("/usuarios/all", String.class).contains("$2a$"));

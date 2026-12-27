@@ -8,16 +8,21 @@ import { buscaId } from '../../services/Service';
 import { useAuth } from '../../hooks/useAuth';
 import { formatDate, formatTime, tempoLeitura } from '../../utils/notify';
 import { stickers } from '../../components/postagens/postCard/PostCard';
+import Galeria from '../../components/postagens/galeria/Galeria';
+import Curtir from '../../components/postagens/interacoes/Curtir';
+import Comentarios from '../../components/postagens/interacoes/Comentarios';
+import Avatar from '../../components/ui/Avatar';
+import { TextoFormatado } from '../../utils/formatacao';
 import './PostagemDetalhe.css';
 
 function PostagemDetalhe() {
     const { id } = useParams<{ id: string }>();
-    const { token, userId, header } = useAuth();
+    const { token, userId, header } = useAuth(false);
     const [post, setPost] = useState<Postagem | null>(null);
     const [estado, setEstado] = useState<'carregando' | 'ok' | 'erro'>('carregando');
 
     useEffect(() => {
-        if (!id || token === '') return;
+        if (!id) return;
         setEstado('carregando');
         buscaId(`/postagens/${id}`, setPost, header)
             .then(() => setEstado('ok'))
@@ -76,24 +81,24 @@ function PostagemDetalhe() {
                     <h1 className="leitura-titulo">{post.titulo}</h1>
 
                     <div className="leitura-autor">
-                        {post.usuario?.foto ? (
-                            <img src={post.usuario.foto} alt="" className="avatar" />
-                        ) : (
-                            <span className="avatar avatar-fallback">{nome.charAt(0).toUpperCase()}</span>
-                        )}
+                        <Avatar nome={nome} foto={post.usuario?.foto} />
                         <div>
-                            <strong>{nome}</strong>
+                            <strong>{post.usuario ? <Link to={`/autor/${post.usuario.id}`}>{nome}</Link> : nome}</strong>
                             <span>
                                 {formatDate(post.data)}
                                 {formatTime(post.data) && ` · às ${formatTime(post.data)}`}
+                                {post.editadaEm && ` · editado em ${formatDate(post.editadaEm)}`}
                             </span>
                         </div>
                     </div>
 
-                    <div className="leitura-texto">{post.texto}</div>
+                    <Galeria midias={post.midias} titulo={post.titulo} />
+
+                    <div className="leitura-texto"><TextoFormatado texto={post.texto} /></div>
 
                     <footer className="leitura-fim">
                         <span className="hand">fim ✿</span>
+                        <Curtir post={post} />
                         {souAutora && (
                             <div className="leitura-acoes">
                                 <Link to={`/formularioPostagem/${post.id}`} className="btn btn-outline btn-sm">
@@ -106,6 +111,8 @@ function PostagemDetalhe() {
                         )}
                     </footer>
                 </article>
+
+                <Comentarios postId={post.id} autoraId={post.usuario?.id} />
             </div>
         </section>
     );

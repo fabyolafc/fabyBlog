@@ -3,28 +3,31 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import Postagem from '../../../models/Postagem';
 import { TokenState } from '../../../store/tokens/tokensReducer';
 import { formatDate, tempoLeitura } from '../../../utils/notify';
+import { ehVideo, urlMidia } from '../../../utils/midia';
+import { textoPuro } from '../../../utils/formatacao';
+import Avatar from '../../ui/Avatar';
+import Curtir from '../interacoes/Curtir';
 import './PostCard.css';
 
 export const stickers = ['sticky-yellow', 'sticky-pink', 'sticky-green', 'sticky-blue'];
 
 interface PostCardProps {
     post: Postagem;
-    autorNome?: string;
-    autorFoto?: string;
     index?: number;
-    /** força o post como sendo do usuário logado (ex.: "Minhas postagens") */
-    souAutora?: boolean;
 }
 
-function PostCard({ post, autorNome, autorFoto, index = 0, souAutora }: PostCardProps) {
+function PostCard({ post, index = 0 }: PostCardProps) {
     const userId = useSelector<TokenState, TokenState['id']>((state) => state.id);
-    const nome = autorNome || post.usuario?.nome || 'Anônimo';
-    const foto = autorFoto || post.usuario?.foto;
+    const nome = post.usuario?.nome || 'Anônimo';
     const sticker = stickers[(post.tema?.id ?? index) % stickers.length];
-    const podeEditar = souAutora || (post.usuario?.id !== undefined && String(post.usuario.id) === userId);
+    const podeEditar = post.usuario?.id !== undefined && String(post.usuario.id) === userId;
+    const midias = post.midias || [];
+    const capa = midias[0];
     const link = `/postagem/${post.id}`;
 
     return (
@@ -37,26 +40,50 @@ function PostCard({ post, autorNome, autorFoto, index = 0, souAutora }: PostCard
                 )}
                 <time className="post-date" dateTime={post.data}>
                     {formatDate(post.data)}
+                    {post.editadaEm && ' · editado'}
                 </time>
             </header>
+
+            {capa && (
+                <Link to={link} className="post-capa" aria-label={`Abrir a postagem ${post.titulo}`}>
+                    {ehVideo(capa.tipo) ? (
+                        <>
+                            {/* #t faz o celular mostrar um quadro do vídeo como capa */}
+                            <video src={`${urlMidia(capa)}#t=0.1`} preload="metadata" muted playsInline />
+                            <span className="post-capa-play"><PlayArrowIcon /></span>
+                        </>
+                    ) : (
+                        <img src={urlMidia(capa)} alt={capa.legenda || ''} loading="lazy" />
+                    )}
+                    {midias.length > 1 && <span className="post-capa-mais">+{midias.length - 1}</span>}
+                </Link>
+            )}
 
             <h3 className="post-title">
                 <Link to={link}>{post.titulo}</Link>
             </h3>
-            <p className="post-text">{post.texto}</p>
-            <Link to={link} className="post-more">
-                Ler mais <span aria-hidden="true">→</span>
-            </Link>
+            <p className="post-text">{textoPuro(post.texto)}</p>
+            <div className="post-rodape">
+                <Link to={link} className="post-more">
+                    Ler mais <span aria-hidden="true">→</span>
+                </Link>
+                <div className="post-reacoes">
+                    <Curtir post={post} />
+                    <Link
+                        to={link}
+                        className="contagem-comentarios"
+                        aria-label={`${post.comentarios || 0} comentários`}
+                    >
+                        <ChatBubbleOutlineIcon /> {post.comentarios || 0}
+                    </Link>
+                </div>
+            </div>
 
             <footer className="post-card-foot">
                 <div className="post-author">
-                    {foto ? (
-                        <img src={foto} alt="" className="avatar" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
-                    ) : (
-                        <span className="avatar avatar-fallback">{nome.charAt(0).toUpperCase()}</span>
-                    )}
+                    <Avatar nome={nome} foto={post.usuario?.foto} />
                     <div>
-                        <strong>{nome}</strong>
+                        <strong>{post.usuario ? <Link to={`/autor/${post.usuario.id}`}>{nome}</Link> : nome}</strong>
                         <span>{tempoLeitura(post.texto)}</span>
                     </div>
                 </div>

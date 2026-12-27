@@ -44,16 +44,22 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 
 ### Funcionalidades
 
-- 🔐 **Cadastro e login** com autenticação por token — a sessão continua ativa ao atualizar a página
+- 🌍 **Leitura aberta**: qualquer visitante lê o blog; login só para escrever, curtir e comentar
+- 🔐 **Cadastro e login** com token JWT, válido por 7 dias e cancelado ao trocar a senha
+- ❤️ **Curtidas e comentários** — quem escreveu pode editar ou apagar o comentário, e a autora do post pode apagar
 - 🔑 **Redefinição de senha** com código de 6 dígitos enviado por e-mail, válido por 15 minutos
 - 🖼️ **Foto de perfil** escolhida da galeria
 - ⏳ **Sessão expirada**: logout automático com aviso
 - ✍️ **Postagens**: criar, listar, editar e apagar — editar/apagar aparecem só para a autora do post
+- 📷 **Fotos e vídeos** opcionais nas postagens: até 4 por post, com fotos reduzidas antes do envio e vídeos de até 25 MB
+- 🔤 **Texto formatado**: negrito, itálico, subtítulos, listas, citações e links, com prévia e até 20.000 caracteres
+- 🔍 **Fotos ampliadas** na própria página, com legenda
 - 📖 **Página de leitura** do post completo, com letra capitular e tempo estimado de leitura
-- 🔎 **Busca** por título ou texto (ignora acentos) + **filtro por tema**
+- 🔎 **Busca** por título ou texto (ignora acentos) + **filtro por tema**, com postagens carregadas em páginas
 - 📝 **Rascunho automático** e **contador de caracteres** ao escrever
 - 🏷️ **Temas**: CRUD completo exibido como post-its em um mural — temas com postagens não podem ser apagados
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
+- 🪪 **Perfil público** de cada autora, sem mostrar o e-mail
 - 🌙 **Modo noturno** (o site lembra a sua escolha)
 - 📱 **Totalmente responsivo**, com página 404 personalizada, toasts e estados de carregamento
 
@@ -104,25 +110,41 @@ FabyBlog/
 
 ```
 Usuario 1 ──── N Postagem N ──── 1 Tema
+                    1
+                    └──── N Midia 1 ──── N MidiaParte
 ```
 
 | Entidade | Atributos |
 |---|---|
 | **Usuario** | id, nome, usuario (e-mail), senha, foto |
-| **Postagem** | id, titulo, texto, data, tema, usuario |
+| **Postagem** | id, titulo, texto, data, editadaEm, tema, usuario, midias |
+| **Comentario** | id, texto, data, editadoEm, usuario, postagem |
+| **Curtida** | usuario, postagem (uma por pessoa) |
+| **Midia** | id, tipo, legenda, tamanho, ordem — o arquivo fica no banco, em partes de 1 MB (**MidiaParte**) |
 | **Tema** | id, descricao |
 
 ---
 
 ## 🔌 Endpoints da API
 
-Apenas cadastro, login e redefinição de senha são públicos; as demais rotas exigem o cabeçalho `Authorization` com o token retornado no login.
+A leitura (`GET`), o cadastro, o login e a redefinição de senha são públicos, exceto `/usuarios/all` e `/usuarios/eu`. As demais rotas exigem o
+cabeçalho `Authorization` com o token retornado no login (`Bearer ...`).
 
 | Recurso | Rotas |
 |---|---|
-| **Usuários** `/usuarios` | `POST /cadastrar` · `POST /logar` · `POST /esqueci-senha` · `POST /redefinir-senha` · `GET /all` · `GET /{id}` · `PUT /atualizar` |
-| **Postagens** `/postagens` | `GET /` · `GET /{id}` · `GET /titulo/{titulo}` · `POST /` · `PUT /` · `DELETE /{id}` |
-| **Temas** `/temas` | `GET /` · `GET /{id}` · `GET /descricao/{descricao}` · `POST /` · `PUT /` · `DELETE /{id}` |
+| **Usuários** `/usuarios` | `POST /cadastrar` · `POST /logar` · `POST /esqueci-senha` · `POST /redefinir-senha` · `GET /eu` · `GET /all` · `GET /{id}` · `PUT /atualizar` |
+| **Postagens** `/postagens` | `GET /?pagina=&tamanho=&tema=&autor=&busca=` · `GET /{id}` · `GET /titulo/{titulo}` · `POST /` · `PUT /` · `DELETE /{id}` |
+| **Curtidas** `/postagens/{id}/curtida` | `PUT` · `DELETE` |
+| **Comentários** | `GET /postagens/{id}/comentarios` · `POST /postagens/{id}/comentarios` · `PUT /comentarios/{id}` · `DELETE /comentarios/{id}` |
+| **Mídias** `/midias` | `POST /` (multipart, campo `arquivo`) · `GET /{id}` |
+| **Temas** `/temas` | `GET /` (`?comPostagens=true`) · `GET /{id}` · `GET /descricao/{descricao}` · `POST /` · `PUT /` · `DELETE /{id}` |
+
+---
+
+## 🔑 Token de login
+
+A API assina os tokens com a variável `JWT_SECRET` (mínimo de 32 caracteres aleatórios). Sem ela, usa uma chave temporária e
+todas as sessões caem a cada reinício.
 
 ---
 

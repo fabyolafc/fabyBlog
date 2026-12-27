@@ -1,5 +1,5 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { TokenState } from '../../store/tokens/tokensReducer';
 import { login } from '../../services/Service';
@@ -13,6 +13,9 @@ const vazio: UserLogin = { id: 0, nome: '', usuario: '', foto: '', senha: '', to
 
 function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
+    // volta para a página de onde a pessoa veio
+    const destino = (location.state as { de?: string } | null)?.de || '/home';
     const dispatch = useDispatch();
     const tokenAtual = useSelector<TokenState, TokenState['tokens']>((state) => state.tokens);
     const [carregando, setCarregando] = useState(false);
@@ -25,16 +28,16 @@ function Login() {
 
     // já logado(a) (sessão salva): vai direto para o início
     useEffect(() => {
-        if (tokenAtual !== '' && respUserLogin.token === '') navigate('/home');
-    }, [tokenAtual, respUserLogin.token, navigate]);
+        if (tokenAtual !== '' && respUserLogin.token === '') navigate(destino);
+    }, [tokenAtual, respUserLogin.token, navigate, destino]);
 
     useEffect(() => {
         if (respUserLogin.token !== '') {
             dispatch(addToken(respUserLogin.token));
             dispatch(addId(respUserLogin.id.toString()));
-            navigate('/home');
+            navigate(destino);
         }
-    }, [respUserLogin.token, respUserLogin.id, dispatch, navigate]);
+    }, [respUserLogin.token, respUserLogin.id, dispatch, navigate, destino]);
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -57,7 +60,7 @@ function Login() {
                 <div className="auth-card notebook spiral">
                     <span className="eyebrow">bem-vindo(a) de volta</span>
                     <h1>Abra o seu caderno</h1>
-                    <p className="auth-sub">Entre para ler e escrever novas páginas.</p>
+                    <p className="auth-sub">Entre para escrever, curtir e comentar.</p>
 
                     <form onSubmit={onSubmit}>
                         <div className="field">
@@ -100,6 +103,8 @@ function Login() {
 
                     <p className="auth-switch">
                         Ainda não tem uma conta? <Link to="/cadastrousuario">Cadastre-se</Link>
+                        <br />
+                        <Link to="/home">Só quero ler o blog</Link>
                     </p>
                 </div>
             </section>

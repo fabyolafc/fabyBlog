@@ -11,7 +11,7 @@ import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 @Entity
@@ -26,7 +26,7 @@ public class Tema{
 		private String descricao;
 		
 		@OneToMany(mappedBy = "tema")
-		@JsonIgnoreProperties("tema")
+		@JsonIgnore
 		private List<Postagem> postagem;
 		
 		public Long getId() {

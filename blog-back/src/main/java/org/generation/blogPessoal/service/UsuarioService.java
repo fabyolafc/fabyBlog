@@ -1,12 +1,11 @@
 package org.generation.blogPessoal.service;
 
-import java.nio.charset.Charset;
 import java.util.Optional;
 
-import org.apache.commons.codec.binary.Base64;
 import org.generation.blogPessoal.model.UserLogin;
 import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.seguranca.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -38,6 +37,9 @@ public class UsuarioService {
 
 	@Autowired
 	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private TokenService tokenService;
 	
 	/**
 	 *  Cadastrar Usuário
@@ -87,7 +89,7 @@ public class UsuarioService {
 	 *  retorna false.
 	 * 
 	 */
-	public Optional<Usuario> atualizarUsuario(Usuario usuario, String emailLogado) {
+	public Optional<UserLogin> atualizarUsuario(Usuario usuario, String emailLogado) {
 
 		// Cada pessoa só pode alterar a própria conta
 		boolean donoDaConta = usuarioRepository.findByUsuario(emailLogado)
@@ -127,7 +129,7 @@ public class UsuarioService {
 			* ofNullable​ -> Se um valor estiver presente, retorna um Optional com o valor, 
 			* caso contrário, retorna um Optional vazio.
 		 	*/
-			return Optional.ofNullable(usuarioRepository.save(usuario));
+			return Optional.of(sessao(usuarioRepository.save(usuario)));
 			
 		}
 		
@@ -140,8 +142,8 @@ public class UsuarioService {
 
 	/**
 	 *  A principal função do método autenticarUsuario, que é executado no endpoint logar,
-	 *  é gerar o token do usuário codificado em Base64. O login prorpiamente dito é executado
-	 *  pela BasicSecurityConfig em conjunto com as classes UserDetailsService e Userdetails
+	 *  é conferir a senha e gerar o token JWT (TokenService). Nas próximas requisições, quem
+	 *  identifica a pessoa pelo token é o TokenFilter
 	 */
 	public Optional<UserLogin> autenticarUsuario(Optional<UserLogin> usuarioLogin) {
 
@@ -175,24 +177,7 @@ public class UsuarioService {
 			 */
 			if (compararSenhas(usuarioLogin.get().getSenha(), usuario.get().getSenha())) {
 
-				/**
-				 * Se as senhas forem iguais, atualiza o objeto usuarioLogin com os dados 
-				 * recuperados do Banco de Dados e insere o Token Gerado através do Método
-				 * gerarBasicToken.
-				 * Desta forma, será possível exibir o nome e a foto do usuário no Frontend.
-				 */
-				usuarioLogin.get().setId(usuario.get().getId());
-				usuarioLogin.get().setNome(usuario.get().getNome());
-				usuarioLogin.get().setFoto(usuario.get().getFoto());
-				usuarioLogin.get().setToken(gerarBasicToken(usuarioLogin.get().getUsuario(), usuarioLogin.get().getSenha()));
-				usuarioLogin.get().setSenha(null);
-
-				/**
-				 * Retorna o objeto usarioLogin atualizado para a classe UsuarioController.
-				 * A Classe controladora checará se deu tudo certo nesta operação e retornará
-				 * o status.
-				 */
-				return usuarioLogin;
+				return usuario.map(this::sessao);
 
 			}
 		}	
@@ -244,41 +229,10 @@ public class UsuarioService {
 
 	}
 
-	/**
-	* Método Gerar Basic Token
-	* 
-	* A primeira linha, monta uma String (token) seguindo o padrão Basic, através 
-	* da concatenação de caracteres que será codificada (Não criptografada) no formato 
-	* Base64, através da Dependência Apache Commons Codec. 
-	* 
-	* Essa String tem o formato padrão: <username>:<password> que não pode ser
-	* alterado
-	*
-	* Na segunda linha, faremos a codificação em Base 64 da String. 
-	* 
-	* Observe que o vetor tokenBase64 é do tipo Byte para receber o 
-	* resultado da codificação, porquê durante o processo é necessário trabalhar
-	* diretamente com os bits (0 e 1) da String
-	* 
-	* Base64.encodeBase64 -> aplica o algoritmo de codificação do Código Decimal para Base64, 
-	* que foi gerado no próximo método. Para mais detalhes, veja Codificação 64 bits na 
-	* Documentação.
-	* 
-	* Charset.forName("US-ASCII") -> Retorna o codigo ASCII (formato Decimal) de cada 
-	* caractere da String. Para mais detalhes, veja a Tabela ASCII na Documentação.
-	*
-	* Na terceira linha, acrescenta a palavra Basic acompanhada de um espaço em branco (Obrigatório),
-	* além de converter o vetor de Bytes novamente em String e concatenar tudo em uma única String.
-	* 
-	* O espaço depois da palavra Basic é obrigatório. Caso não seja inserrido, o Token não
-	* será reconhecido.
-	*/
-	private String gerarBasicToken(String usuario, String senha) {
-
-		String token = usuario + ":" + senha;
-		byte[] tokenBase64 = Base64.encodeBase64(token.getBytes(Charset.forName("US-ASCII")));
-		return "Basic " + new String(tokenBase64);
-
+	/** Dados da pessoa para o front-end, com um token novo e sem a senha. */
+	private UserLogin sessao(Usuario usuario) {
+		return new UserLogin(usuario.getId(), usuario.getNome(), usuario.getUsuario(), null, usuario.getFoto(),
+				tokenService.gerar(usuario));
 	}
 
 }

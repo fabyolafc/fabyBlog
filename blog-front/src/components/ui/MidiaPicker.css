@@ -1,0 +1,58 @@
+.midia-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+
+.midia-previa {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.midia-lista img,
+.midia-lista video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--paper-3);
+  background: var(--paper-2);
+}
+
+.midia-remover {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(43, 36, 32, 0.75);
+  color: #fff;
+  cursor: pointer;
+}
+
+.midia-remover:hover {
+  background: var(--wine);
+}
+
+.midia-remover svg {
+  font-size: 1.1rem;
+}
+
+.field .midia-legenda {
+  margin-top: 6px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.midia-adicionar {
+  align-self: flex-start;
+  border: 1.5px dashed var(--paper-3);
+}

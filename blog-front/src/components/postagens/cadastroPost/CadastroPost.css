@@ -30,3 +30,52 @@
   color: var(--ink-soft);
   margin-bottom: 18px;
 }
+
+.editor-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.editor-barra button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 34px;
+  border: 1.5px solid var(--paper-3);
+  border-radius: 8px;
+  background: var(--input-solid);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.editor-barra button:hover:not(:disabled) {
+  border-color: var(--wine);
+  color: var(--wine);
+}
+
+.editor-barra button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.editor-barra svg {
+  font-size: 1.2rem;
+}
+
+.editor-barra .editor-previa-btn {
+  margin-left: auto;
+  padding: 0 12px;
+}
+
+.editor-previa {
+  min-height: 160px;
+  padding: 12px 14px 0;
+  border: 1.5px dashed var(--paper-3);
+  border-radius: 10px;
+  background: var(--input-solid);
+}

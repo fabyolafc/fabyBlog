@@ -3,10 +3,12 @@ package org.generation.blogPessoal.controller;
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.validation.Valid;
 
 import org.generation.blogPessoal.model.EsqueciSenhaRequest;
+import org.generation.blogPessoal.model.PerfilPublico;
 import org.generation.blogPessoal.model.RedefinirSenhaRequest;
 import org.generation.blogPessoal.model.UserLogin;
 import org.generation.blogPessoal.model.Usuario;
@@ -41,16 +43,26 @@ public class UsuarioController {
 	private UsuarioRepository usuarioRepository;
 	
 	@GetMapping("/all")
-	public ResponseEntity <List<Usuario>> getAll(){
+	public ResponseEntity <List<PerfilPublico>> getAll(){
 		
-		return ResponseEntity.ok(usuarioRepository.findAll());
+		return ResponseEntity.ok(usuarioRepository.findAll().stream()
+			.map(PerfilPublico::new).collect(Collectors.toList()));
 		
 	}
 
-	@GetMapping("/{id}")
-	public ResponseEntity<Usuario> getById(@PathVariable Long id) {
-		return usuarioRepository.findById(id)
+	/** Dados da própria conta, com o e-mail */
+	@GetMapping("/eu")
+	public ResponseEntity<Usuario> getEu(Principal principal) {
+		return usuarioRepository.findByUsuario(principal.getName())
 			.map(resposta -> ResponseEntity.ok(resposta))
+			.orElse(ResponseEntity.notFound().build());
+	}
+
+	/** Perfil público: não mostra o e-mail */
+	@GetMapping("/{id}")
+	public ResponseEntity<PerfilPublico> getById(@PathVariable Long id) {
+		return usuarioRepository.findById(id)
+			.map(resposta -> ResponseEntity.ok(new PerfilPublico(resposta)))
 			.orElse(ResponseEntity.notFound().build());
 	}
 	
@@ -70,8 +82,9 @@ public class UsuarioController {
 
 	}
 
+	/** Devolve um token novo, porque trocar a senha invalida os anteriores. */
 	@PutMapping("/atualizar")
-	public ResponseEntity<Usuario> putUsuario(@Valid @RequestBody Usuario usuario, Principal principal) {
+	public ResponseEntity<UserLogin> putUsuario(@Valid @RequestBody Usuario usuario, Principal principal) {
 		return usuarioService.atualizarUsuario(usuario, principal.getName())
 			.map(resposta -> ResponseEntity.status(HttpStatus.OK).body(resposta))
 			.orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());

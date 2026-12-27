@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import { addId, addToken } from '../../../store/tokens/actions';
@@ -15,9 +16,15 @@ const links = [
     { to: '/home', label: 'Início' },
     { to: '/posts', label: 'Postagens' },
     { to: '/temas', label: 'Temas' },
+];
+
+const linksLogado = [
     { to: '/perfil', label: 'Perfil' },
     { to: '/config', label: 'Configurações' },
 ];
+
+// telas de entrada têm layout próprio, sem menu
+const semMenu = ['/login', '/cadastrousuario', '/esqueci-senha'];
 
 function Navbar() {
     const token = useSelector<TokenState, TokenState['tokens']>((state) => state.tokens);
@@ -38,7 +45,8 @@ function Navbar() {
         navigate('/login');
     }
 
-    if (token === '') return null;
+    const logado = token !== '';
+    if (!logado && semMenu.includes(location.pathname)) return null;
 
     return (
         <header className="navbar">
@@ -50,7 +58,7 @@ function Navbar() {
                 </Link>
 
                 <nav className={`navbar-links ${open ? 'is-open' : ''}`}>
-                    {links.map((l) => (
+                    {(logado ? [...links, ...linksLogado] : links).map((l) => (
                         <NavLink
                             key={l.to}
                             to={l.to}
@@ -59,9 +67,15 @@ function Navbar() {
                             {l.label}
                         </NavLink>
                     ))}
-                    <button className="btn btn-outline btn-sm nav-logout" onClick={goLogout}>
-                        <LogoutIcon /> Sair
-                    </button>
+                    {logado ? (
+                        <button className="btn btn-outline btn-sm nav-logout" onClick={goLogout}>
+                            <LogoutIcon /> Sair
+                        </button>
+                    ) : (
+                        <Link to="/login" state={{ de: location.pathname }} className="btn btn-outline btn-sm nav-logout">
+                            <LoginIcon /> Entrar
+                        </Link>
+                    )}
                 </nav>
 
                 <div className="navbar-tools">

@@ -11,12 +11,11 @@ import './ListaTema.css';
 const cores = ['sticky-yellow', 'sticky-pink', 'sticky-green', 'sticky-blue'];
 
 function ListaTema() {
-  const { token, header } = useAuth();
+  const { token, header } = useAuth(false);
   const [temas, setTemas] = useState<Tema[]>([]);
   const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    if (token === '') return;
     setCarregando(true);
     busca('/temas', setTemas, header)
       .catch(() => setTemas([]))
@@ -32,9 +31,11 @@ function ListaTema() {
             <span className="eyebrow">o mural de assuntos</span>
             <h1>Temas</h1>
           </div>
-          <Link to="/formularioTema" className="btn btn-primary">
-            <AddIcon /> Novo tema
-          </Link>
+          {token !== '' && (
+            <Link to="/formularioTema" className="btn btn-primary">
+              <AddIcon /> Novo tema
+            </Link>
+          )}
         </div>
 
         {carregando ? (
@@ -60,14 +61,14 @@ function ListaTema() {
                 <span className="pin" aria-hidden="true" />
                 <span className="sticky-label">tema</span>
                 <h2 className="sticky-title">{tema.descricao}</h2>
-                <div className="sticky-actions">
+                {token !== '' && <div className="sticky-actions">
                   <Link to={`/formularioTema/${tema.id}`} className="icon-btn" aria-label="Editar tema" title="Editar">
                     <EditIcon />
                   </Link>
                   <Link to={`/deletarTema/${tema.id}`} className="icon-btn icon-btn-danger" aria-label="Apagar tema" title="Apagar">
                     <DeleteOutlineIcon />
                   </Link>
-                </div>
+                </div>}
               </article>
             ))}
           </div>

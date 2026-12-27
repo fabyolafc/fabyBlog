@@ -1,4 +1,6 @@
 import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { addToken } from '../../store/tokens/actions';
 import { buscaId, put } from '../../services/Service';
 import { useAuth } from '../../hooks/useAuth';
 import { notify } from '../../utils/notify';
@@ -11,6 +13,7 @@ interface AtualizaUsuarioProps {
 }
 
 function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
+    const dispatch = useDispatch();
     const { token, userId, header } = useAuth(false);
     const [confirmarSenha, setConfirmarSenha] = useState('');
     const [salvando, setSalvando] = useState(false);
@@ -18,7 +21,7 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
 
     useEffect(() => {
         if (!userId || token === '') return;
-        buscaId(`/usuarios/${userId}`, (dados: User) => setUser({ ...dados, senha: '' }), header).catch(() =>
+        buscaId('/usuarios/eu', (dados: User) => setUser({ ...dados, senha: '' }), header).catch(() =>
             notify.error('Não foi possível carregar seus dados.')
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,7 +46,12 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
         try {
             const dados = { ...user, postagem: null };
             let salvo: User = dados;
-            await put('/usuarios/atualizar', dados, (r: User) => (salvo = r), header);
+            await put('/usuarios/atualizar', dados, (r: User & { token: string }) => {
+                const { token: novoToken, ...pessoa } = r;
+                salvo = pessoa;
+                // a senha mudou: o token anterior deixou de valer
+                dispatch(addToken(novoToken));
+            }, header);
             notify.success('Perfil atualizado!');
             setConfirmarSenha('');
             setUser({ ...salvo, senha: '' });

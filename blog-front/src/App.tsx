@@ -18,6 +18,7 @@ import DeletarTema from './components/temas/deletarTema/DeletarTema';
 import Perfil from './paginas/perfil/Perfil';
 import Config from './paginas/config/Config';
 import PostagemDetalhe from './paginas/postagem/PostagemDetalhe';
+import Autor from './paginas/autor/Autor';
 import NaoEncontrada from './paginas/naoEncontrada/NaoEncontrada';
 import store from './store/store';
 
@@ -29,7 +30,7 @@ function App() {
         <Navbar />
         <main className="app-main">
           <Routes>
-            <Route path="/" element={<Login />} />
+            <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/home" element={<Home />} />
             <Route path="/cadastrousuario" element={<CadastroUsuario />} />
@@ -45,6 +46,7 @@ function App() {
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/config" element={<Config />} />
             <Route path="/postagem/:id" element={<PostagemDetalhe />} />
+            <Route path="/autor/:id" element={<Autor />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Routes>
         </main>

@@ -52,6 +52,7 @@ export function normalizar(texto?: string) {
 let sessaoExpirada = false;
 export function marcarSessaoExpirada() {
     sessaoExpirada = true;
+    notify.warn('Sua sessão expirou. Entre novamente, por favor.');
 }
 export function consumirSessaoExpirada() {
     const valor = sessaoExpirada;
