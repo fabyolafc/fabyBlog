@@ -42,7 +42,8 @@ function CadastroTema() {
             }
             navigate('/temas');
         } catch (error) {
-            notify.error('Não foi possível salvar o tema.');
+            if ((error as any)?.response?.status === 403) notify.error('Só quem criou o tema pode editá-lo.');
+            else notify.error('Não foi possível salvar o tema.');
         } finally {
             setSalvando(false);
         }

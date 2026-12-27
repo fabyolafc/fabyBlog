@@ -18,7 +18,7 @@ interface ComentariosProps {
 }
 
 function Comentarios({ postId, autoraId }: ComentariosProps) {
-    const { token, userId, header } = useAuth(false);
+    const { token, userId, admin, header } = useAuth(false);
     const [lista, setLista] = useState<Comentario[]>([]);
     const [estado, setEstado] = useState<'carregando' | 'ok' | 'erro'>('carregando');
     const [texto, setTexto] = useState('');
@@ -47,7 +47,11 @@ function Comentarios({ postId, autoraId }: ComentariosProps) {
             await post(url, { texto: texto.trim() }, (novo: Comentario) => setLista((atual) => [...atual, novo]), header);
             setTexto('');
         } catch (error) {
-            notify.error('Não foi possível enviar o comentário.');
+            if ((error as any)?.response?.status === 429) {
+                notify.warn('Calma, muitos recados de uma vez! Espere um minutinho.');
+            } else {
+                notify.error('Não foi possível enviar o comentário.');
+            }
         } finally {
             setEnviando(false);
         }
@@ -152,7 +156,7 @@ function Comentarios({ postId, autoraId }: ComentariosProps) {
                                 <EditIcon />
                             </button>
                         )}
-                        {token !== '' && edicao?.id !== c.id && (String(c.usuario.id) === userId || String(autoraId) === userId) && (
+                        {token !== '' && edicao?.id !== c.id && (admin || String(c.usuario.id) === userId || String(autoraId) === userId) && (
                             <button
                                 type="button"
                                 className="icon-btn icon-btn-danger"

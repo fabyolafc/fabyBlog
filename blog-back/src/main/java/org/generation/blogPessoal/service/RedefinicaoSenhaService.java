@@ -35,6 +35,9 @@ public class RedefinicaoSenhaService {
 	@Autowired
 	private EmailService emailService;
 
+	@Autowired
+	private LimiteService limiteService;
+
 	/** Não informa se o e-mail existe, para não expor quem tem cadastro. */
 	public void solicitar(String email) {
 
@@ -83,6 +86,7 @@ public class RedefinicaoSenhaService {
 		usuario.get().setSenha(passwordEncoder.encode(novaSenha));
 		usuarioRepository.save(usuario.get());
 		redefinicaoRepository.delete(pedido.get());
+		limiteService.limpar(UsuarioService.chaveDeLogin(email));
 		return true;
 	}
 

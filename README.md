@@ -57,7 +57,9 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 - 📖 **Página de leitura** do post completo, com letra capitular e tempo estimado de leitura
 - 🔎 **Busca** por título ou texto (ignora acentos) + **filtro por tema**, com postagens carregadas em páginas
 - 📝 **Rascunho automático** e **contador de caracteres** ao escrever
-- 🏷️ **Temas**: CRUD completo exibido como post-its em um mural — temas com postagens não podem ser apagados
+- 🏷️ **Temas**: CRUD completo exibido como post-its em um mural — só quem criou altera, e temas com postagens não podem ser apagados
+- 🛡️ **Moderação**: a administradora pode apagar postagens e comentários e alterar qualquer tema
+- 🚦 **Limites** de tentativas de login e de comentários por minuto
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
 - 🪪 **Perfil público** de cada autora, sem mostrar o e-mail
 - 🌙 **Modo noturno** (o site lembra a sua escolha)
@@ -121,7 +123,7 @@ Usuario 1 ──── N Postagem N ──── 1 Tema
 | **Comentario** | id, texto, data, editadoEm, usuario, postagem |
 | **Curtida** | usuario, postagem (uma por pessoa) |
 | **Midia** | id, tipo, legenda, tamanho, ordem — o arquivo fica no banco, em partes de 1 MB (**MidiaParte**) |
-| **Tema** | id, descricao |
+| **Tema** | id, descricao, usuario |
 
 ---
 
@@ -145,6 +147,13 @@ cabeçalho `Authorization` com o token retornado no login (`Bearer ...`).
 
 A API assina os tokens com a variável `JWT_SECRET` (mínimo de 32 caracteres aleatórios). Sem ela, usa uma chave temporária e
 todas as sessões caem a cada reinício.
+
+---
+
+## 🛡️ Administração
+
+A conta cujo e-mail for igual ao da variável `ADMIN_EMAIL` administra o blog. Como o cadastro não confirma o e-mail, crie essa conta
+**antes** de definir a variável. Depois, saia e entre de novo para os botões aparecerem.
 
 ---
 

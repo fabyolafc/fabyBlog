@@ -17,7 +17,7 @@ import './PostagemDetalhe.css';
 
 function PostagemDetalhe() {
     const { id } = useParams<{ id: string }>();
-    const { token, userId, header } = useAuth(false);
+    const { token, userId, admin, header } = useAuth(false);
     const [post, setPost] = useState<Postagem | null>(null);
     const [estado, setEstado] = useState<'carregando' | 'ok' | 'erro'>('carregando');
 
@@ -99,11 +99,13 @@ function PostagemDetalhe() {
                     <footer className="leitura-fim">
                         <span className="hand">fim ✿</span>
                         <Curtir post={post} />
-                        {souAutora && (
+                        {(souAutora || admin) && (
                             <div className="leitura-acoes">
-                                <Link to={`/formularioPostagem/${post.id}`} className="btn btn-outline btn-sm">
-                                    <EditIcon /> Editar
-                                </Link>
+                                {souAutora && (
+                                    <Link to={`/formularioPostagem/${post.id}`} className="btn btn-outline btn-sm">
+                                        <EditIcon /> Editar
+                                    </Link>
+                                )}
                                 <Link to={`/deletarPostagem/${post.id}`} className="btn btn-ghost btn-sm">
                                     <DeleteOutlineIcon /> Apagar
                                 </Link>

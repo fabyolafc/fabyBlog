@@ -3,6 +3,7 @@ package org.generation.blogPessoal.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -165,7 +166,9 @@ public class UsuarioControllerTest {
 		/**
 		 * Insere o objeto da Classe Usuario (usuarioUpdate) dentro de um Objeto da Classe HttpEntity (Entidade HTTP)
 		 */
-		HttpEntity<Map<String, Object>> corpoRequisicao = new HttpEntity<>(corpo(usuarioUpdate));
+		Map<String, Object> dados = new HashMap<>(corpo(usuarioUpdate));
+		dados.put("senhaAtual", "juliana123"); // exigida para trocar o e-mail
+		HttpEntity<Map<String, Object>> corpoRequisicao = new HttpEntity<>(dados);
 
 		/**
 		 * Cria um Objeto da Classe ResponseEntity (corpoResposta), que receberá a Resposta da Requisição que será 

@@ -15,6 +15,7 @@ interface AtualizaUsuarioProps {
 function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
     const dispatch = useDispatch();
     const { token, userId, header } = useAuth(false);
+    const [senhaAtual, setSenhaAtual] = useState('');
     const [confirmarSenha, setConfirmarSenha] = useState('');
     const [salvando, setSalvando] = useState(false);
     const [user, setUser] = useState<User>({ id: 0, nome: '', usuario: '', senha: '', foto: '' });
@@ -33,7 +34,8 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (user.senha.length < 8) {
+        const trocaSenha = user.senha !== '';
+        if (trocaSenha && user.senha.length < 8) {
             notify.warn('A senha precisa ter no mínimo 8 caracteres.');
             return;
         }
@@ -42,22 +44,38 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
             return;
         }
 
+        if (trocaSenha && !senhaAtual) {
+            notify.warn('Para trocar a senha, digite também a atual.');
+            return;
+        }
+
         setSalvando(true);
         try {
-            const dados = { ...user, postagem: null };
-            let salvo: User = dados;
+            const dados = {
+                id: user.id,
+                nome: user.nome,
+                usuario: user.usuario,
+                foto: user.foto,
+                senha: trocaSenha ? user.senha : null,
+                senhaAtual: trocaSenha ? senhaAtual : null,
+            };
+            let salvo: User = user;
             await put('/usuarios/atualizar', dados, (r: User & { token: string }) => {
                 const { token: novoToken, ...pessoa } = r;
                 salvo = pessoa;
-                // a senha mudou: o token anterior deixou de valer
+                // se a senha mudou, o token anterior deixou de valer
                 dispatch(addToken(novoToken));
             }, header);
             notify.success('Perfil atualizado!');
             setConfirmarSenha('');
+            setSenhaAtual('');
             setUser({ ...salvo, senha: '' });
             if (onSaved) onSaved(salvo);
         } catch (error) {
-            notify.error('Não foi possível atualizar o perfil.');
+            const status = (error as any)?.response?.status;
+            if (status === 409) notify.error('A senha atual está incorreta.');
+            else if (status === 429) notify.error('Muitas tentativas. Espere 15 minutos.');
+            else notify.error('Não foi possível atualizar o perfil.');
         } finally {
             setSalvando(false);
         }
@@ -78,14 +96,19 @@ function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
                 <span className="hint">O e-mail não pode ser alterado.</span>
             </div>
             <FotoPicker foto={user.foto || ''} onChange={(foto) => setUser((atual) => ({ ...atual, foto }))} />
+            <div className="field">
+                <label htmlFor="senhaAtual">Senha atual</label>
+                <input id="senhaAtual" type="password" autoComplete="current-password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} />
+                <span className="hint">Só para trocar a senha. Para mudar nome ou foto, deixe os três campos em branco.</span>
+            </div>
             <div className="field-row">
                 <div className="field">
                     <label htmlFor="senha">Nova senha</label>
-                    <input id="senha" name="senha" type="password" placeholder="mín. 8 caracteres" autoComplete="new-password" value={user.senha} onChange={updatedModel} required />
+                    <input id="senha" name="senha" type="password" placeholder="mín. 8 caracteres" autoComplete="new-password" value={user.senha} onChange={updatedModel} />
                 </div>
                 <div className="field">
                     <label htmlFor="confirmarSenha">Confirmar senha</label>
-                    <input id="confirmarSenha" type="password" autoComplete="new-password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} required />
+                    <input id="confirmarSenha" type="password" autoComplete="new-password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} />
                 </div>
             </div>
 

@@ -12,6 +12,7 @@ import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.PostagemRepository;
 import org.generation.blogPessoal.repository.TemaRepository;
 import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.seguranca.Administracao;
 import org.generation.blogPessoal.service.PostagemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -45,6 +46,9 @@ public class PostagemController {
 
 	@Autowired
 	private PostagemService postagemService;
+
+	@Autowired
+	private Administracao administracao;
 	
 	@GetMapping
 	public ResponseEntity<Pagina<Postagem>> getAll(@RequestParam(defaultValue = "0") int pagina,
@@ -100,6 +104,7 @@ public class PostagemController {
 
 	}
 
+	/** Pode apagar a autora ou, para moderar o blog, a administradora. */
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deletePostagem(@PathVariable Long id, Principal principal) {
 
@@ -108,7 +113,7 @@ public class PostagemController {
 		if (existente.isEmpty())
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
-		if (!ehAutor(existente.get(), principal))
+		if (!ehAutor(existente.get(), principal) && !administracao.ehAdmin(usuarioLogado(principal)))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
 		postagemRepository.deleteById(id);

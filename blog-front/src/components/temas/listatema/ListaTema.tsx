@@ -11,7 +11,7 @@ import './ListaTema.css';
 const cores = ['sticky-yellow', 'sticky-pink', 'sticky-green', 'sticky-blue'];
 
 function ListaTema() {
-  const { token, header } = useAuth(false);
+  const { token, userId, admin, header } = useAuth(false);
   const [temas, setTemas] = useState<Tema[]>([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -61,7 +61,7 @@ function ListaTema() {
                 <span className="pin" aria-hidden="true" />
                 <span className="sticky-label">tema</span>
                 <h2 className="sticky-title">{tema.descricao}</h2>
-                {token !== '' && <div className="sticky-actions">
+                {token !== '' && (admin || String(tema.autorId) === userId) && <div className="sticky-actions">
                   <Link to={`/formularioTema/${tema.id}`} className="icon-btn" aria-label="Editar tema" title="Editar">
                     <EditIcon />
                   </Link>

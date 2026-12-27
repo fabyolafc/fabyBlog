@@ -1,10 +1,14 @@
 package org.generation.blogPessoal.service;
 
+import java.time.Duration;
+import java.util.Locale;
 import java.util.Optional;
 
+import org.generation.blogPessoal.model.AtualizarPerfilRequest;
 import org.generation.blogPessoal.model.UserLogin;
 import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.seguranca.Administracao;
 import org.generation.blogPessoal.seguranca.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -40,6 +44,15 @@ public class UsuarioService {
 
 	@Autowired
 	private TokenService tokenService;
+
+	@Autowired
+	private LimiteService limiteService;
+
+	@Autowired
+	private Administracao administracao;
+
+	private static final int MAX_TENTATIVAS = 10;
+	private static final Duration BLOQUEIO = Duration.ofMinutes(15);
 	
 	/**
 	 *  Cadastrar Usuário
@@ -81,64 +94,44 @@ public class UsuarioService {
 	/**
 	 *  Atualizar Usuário
 	 * 
-	 *  Checa se o usuário já existe no Banco de Dados através do método findById, 
-	 *  porquê não é possíve atualizar 1 usuário inexistente. 
-	 *  Se não existir retorna um Optional vazio.
-	 *  
-	 *  isPresent() -> Se um valor estiver presente retorna true, caso contrário
-	 *  retorna false.
-	 * 
+	 *  Nome e foto mudam direto. Trocar a senha ou o e-mail exige a senha atual, para que
+	 *  uma sessão esquecida aberta não baste para tomar a conta.
 	 */
-	public Optional<UserLogin> atualizarUsuario(Usuario usuario, String emailLogado) {
+	public UserLogin atualizarUsuario(AtualizarPerfilRequest dados, String emailLogado) {
 
 		// Cada pessoa só pode alterar a própria conta
-		boolean donoDaConta = usuarioRepository.findByUsuario(emailLogado)
-				.filter(logado -> logado.getId().equals(usuario.getId()))
-				.isPresent();
+		Usuario usuario = usuarioRepository.findByUsuario(emailLogado)
+				.filter(logado -> logado.getId().equals(dados.getId()))
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+						"Você só pode alterar a própria conta!"));
 
-		if (!donoDaConta)
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar a própria conta!");
+		boolean trocaEmail = !dados.getUsuario().equals(usuario.getUsuario());
 
-		if(usuarioRepository.findById(usuario.getId()).isPresent()) {
-			
-			/**
-			 * Cria um Objeto Optional com o resultado do método findById
-			 */
-			Optional<Usuario> buscaUsuario = usuarioRepository.findByUsuario(usuario.getUsuario());
-			
-			/**
-			 * Se o Usuário existir no Banco de dados e o Id do Usuário encontrado no Banco for 
-			 * diferente do usuário do Id do Usuário enviado na requisição, a Atualização dos 
-			 * dados do Usuário não pode ser realizada.
-			 */
-			if ( (buscaUsuario.isPresent()) && !buscaUsuario.get().getId().equals(usuario.getId()))
-				throw new ResponseStatusException(
-						HttpStatus.BAD_REQUEST, "Usuário já existe!", null);
+		if (trocaEmail || dados.getSenha() != null)
+			conferirSenhaAtual(usuario, dados.getSenhaAtual());
 
-			/**
-		 	* Se o Usuário existir no Banco de Dados e o Id for o mesmo, a senha será criptografada
-		 	* através do Método criptografarSenha.
-		 	*/
-			usuario.setSenha(criptografarSenha(usuario.getSenha()));
+		if (trocaEmail && usuarioRepository.findByUsuario(dados.getUsuario()).isPresent())
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Usuário já existe!", null);
 
-			/**
-		 	* Assim como na Expressão Lambda, o resultado do método save será retornado dentro
-		 	* de um Optional, com o Usuario persistido no Banco de Dados ou um Optional vazio,
-			* caso aconteça algum erro.
-			* 
-			* ofNullable​ -> Se um valor estiver presente, retorna um Optional com o valor, 
-			* caso contrário, retorna um Optional vazio.
-		 	*/
-			return Optional.of(sessao(usuarioRepository.save(usuario)));
-			
-		}
-		
-		/**
-		 * empty -> Retorna uma instância de Optional vazia, caso o usuário não seja encontrado.
-		 */
-		return Optional.empty();
-	
-	}	
+		usuario.setNome(dados.getNome());
+		usuario.setUsuario(dados.getUsuario());
+		usuario.setFoto(dados.getFoto());
+		if (dados.getSenha() != null)
+			usuario.setSenha(criptografarSenha(dados.getSenha()));
+
+		return sessao(usuarioRepository.save(usuario));
+
+	}
+
+	/** 409 = senha atual errada (401 encerraria a sessão no front-end) */
+	private void conferirSenhaAtual(Usuario usuario, String senhaAtual) {
+		String chave = "senha:" + usuario.getId();
+		if (!limiteService.tentar(chave, MAX_TENTATIVAS, BLOQUEIO))
+			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+		if (senhaAtual == null || !compararSenhas(senhaAtual, usuario.getSenha()))
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Senha atual incorreta!");
+		limiteService.limpar(chave);
+	}
 
 	/**
 	 *  A principal função do método autenticarUsuario, que é executado no endpoint logar,
@@ -146,6 +139,16 @@ public class UsuarioService {
 	 *  identifica a pessoa pelo token é o TokenFilter
 	 */
 	public Optional<UserLogin> autenticarUsuario(Optional<UserLogin> usuarioLogin) {
+
+		String email = usuarioLogin.map(UserLogin::getUsuario).orElse(null);
+
+		if (email == null || usuarioLogin.get().getSenha() == null)
+			return Optional.empty();
+
+		// Conta também os e-mails sem cadastro, para não revelar quais existem
+		String chave = chaveDeLogin(email);
+		if (!limiteService.tentar(chave, MAX_TENTATIVAS, BLOQUEIO))
+			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
 
 		/**
 		 * Cria um objeto Optional do tipo Usuario para receber o resultado do 
@@ -177,6 +180,7 @@ public class UsuarioService {
 			 */
 			if (compararSenhas(usuarioLogin.get().getSenha(), usuario.get().getSenha())) {
 
+				limiteService.limpar(chave);
 				return usuario.map(this::sessao);
 
 			}
@@ -231,8 +235,15 @@ public class UsuarioService {
 
 	/** Dados da pessoa para o front-end, com um token novo e sem a senha. */
 	private UserLogin sessao(Usuario usuario) {
-		return new UserLogin(usuario.getId(), usuario.getNome(), usuario.getUsuario(), null, usuario.getFoto(),
-				tokenService.gerar(usuario));
+		UserLogin sessao = new UserLogin(usuario.getId(), usuario.getNome(), usuario.getUsuario(), null,
+				usuario.getFoto(), tokenService.gerar(usuario));
+		sessao.setAdmin(administracao.ehAdmin(usuario));
+		return sessao;
+	}
+
+	/** Também usada pela redefinição de senha, para liberar o login na hora */
+	static String chaveDeLogin(String email) {
+		return "login:" + email.trim().toLowerCase(Locale.ROOT);
 	}
 
 }

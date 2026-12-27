@@ -26,6 +26,7 @@ function PostCard({ post, index = 0 }: PostCardProps) {
     const nome = post.usuario?.nome || 'Anônimo';
     const sticker = stickers[(post.tema?.id ?? index) % stickers.length];
     const podeEditar = post.usuario?.id !== undefined && String(post.usuario.id) === userId;
+    const admin = useSelector<TokenState, TokenState['admin']>((state) => state.admin);
     const midias = post.midias || [];
     const capa = midias[0];
     const link = `/postagem/${post.id}`;
@@ -88,11 +89,13 @@ function PostCard({ post, index = 0 }: PostCardProps) {
                     </div>
                 </div>
 
-                {podeEditar && (
+                {(podeEditar || admin) && (
                     <div className="post-actions">
-                        <Link to={`/formularioPostagem/${post.id}`} className="icon-btn" aria-label="Editar postagem" title="Editar">
-                            <EditIcon />
-                        </Link>
+                        {podeEditar && (
+                            <Link to={`/formularioPostagem/${post.id}`} className="icon-btn" aria-label="Editar postagem" title="Editar">
+                                <EditIcon />
+                            </Link>
+                        )}
                         <Link to={`/deletarPostagem/${post.id}`} className="icon-btn icon-btn-danger" aria-label="Apagar postagem" title="Apagar">
                             <DeleteOutlineIcon />
                         </Link>

@@ -14,6 +14,8 @@ public class UserLogin {
 
 	private String token;
 
+	private boolean admin;
+
 	public UserLogin(Long id, String nome, String usuario, String senha, String foto, String token) {
 		this.id = id;
 		this.nome = nome;
@@ -55,6 +57,14 @@ public class UserLogin {
 
 	public void setUsuario(String usuario) {
 		this.usuario = usuario;
+	}
+
+	public boolean isAdmin() {
+		return admin;
+	}
+
+	public void setAdmin(boolean admin) {
+		this.admin = admin;
 	}
 
 	public String getSenha() {

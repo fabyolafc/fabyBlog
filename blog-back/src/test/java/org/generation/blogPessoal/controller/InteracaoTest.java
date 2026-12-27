@@ -268,7 +268,8 @@ public class InteracaoTest {
 		assertEquals(401, status(visitante.withBasicAuth(AUTORA, SENHA), HttpMethod.GET, "/usuarios/eu", null));
 
 		UserLogin novo = autora.exchange("/usuarios/atualizar", HttpMethod.PUT,
-				new HttpEntity<>(Map.of("id", autoraId, "nome", "Autora", "usuario", AUTORA, "senha", "outrasenha1")),
+				new HttpEntity<>(Map.of("id", autoraId, "nome", "Autora", "usuario", AUTORA, "senha", "outrasenha1",
+						"senhaAtual", SENHA)),
 				UserLogin.class).getBody();
 		assertNotEquals(login.getToken(), novo.getToken());
 		assertEquals(401, status(autora, HttpMethod.GET, "/usuarios/eu", null));

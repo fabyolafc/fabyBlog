@@ -27,7 +27,10 @@ function DeletarTema() {
       notify.success('Tema apagado.');
       navigate('/temas');
     } catch (error) {
-      notify.error('Não foi possível apagar. Pode haver postagens usando este tema.');
+      const status = (error as any)?.response?.status;
+      if (status === 409) notify.error('Este tema tem postagens e não pode ser apagado.');
+      else if (status === 403) notify.error('Só quem criou o tema pode apagá-lo.');
+      else notify.error('Não foi possível apagar o tema.');
       setApagando(false);
     }
   }

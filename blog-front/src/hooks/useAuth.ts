@@ -13,6 +13,7 @@ export function useAuth(redirect: boolean = true) {
     const { pathname } = useLocation();
     const token = useSelector<TokenState, TokenState['tokens']>((state) => state.tokens);
     const userId = useSelector<TokenState, TokenState['id']>((state) => state.id);
+    const admin = useSelector<TokenState, TokenState['admin']>((state) => state.admin);
 
     useEffect(() => {
         if (redirect && token === '') {
@@ -22,5 +23,5 @@ export function useAuth(redirect: boolean = true) {
         }
     }, [token, navigate, redirect, pathname]);
 
-    return { token, userId, header: token ? { headers: { Authorization: token } } : {} };
+    return { token, userId, admin, header: token ? { headers: { Authorization: token } } : {} };
 }

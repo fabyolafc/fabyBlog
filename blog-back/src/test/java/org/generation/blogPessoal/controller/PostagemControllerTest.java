@@ -55,9 +55,10 @@ public class PostagemControllerTest {
 	void preparar() {
 		limpar();
 		autora = usuarioService.cadastrarUsuario(new Usuario(0L, "Autora", AUTORA, SENHA, "")).get();
-		usuarioService.cadastrarUsuario(new Usuario(0L, "Outra", OUTRA, SENHA, ""));
+		Usuario outra = usuarioService.cadastrarUsuario(new Usuario(0L, "Outra", OUTRA, SENHA, "")).get();
 		tema = new Tema();
 		tema.setDescricao("Leituras");
+		tema.setUsuario(outra);
 		tema = temaRepository.save(tema);
 	}
 

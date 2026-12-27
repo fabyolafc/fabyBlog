@@ -1,6 +1,8 @@
 package org.generation.blogPessoal.controller;
 
+import java.security.Principal;
 import java.util.List;
+import java.util.Optional;
 
 import javax.validation.Valid;
 
@@ -17,10 +19,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import org.generation.blogPessoal.model.Tema;
+import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.PostagemRepository;
 import org.generation.blogPessoal.repository.TemaRepository;
+import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.seguranca.Administracao;
 
 @RestController
 @RequestMapping("/temas")
@@ -32,6 +38,12 @@ public class TemaController {
 
 	@Autowired
 	private PostagemRepository postagemRepository;
+
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private Administracao administracao;
 
 	@GetMapping
 	public ResponseEntity<List<Tema>> getAll(@RequestParam(defaultValue = "false") boolean comPostagens) {
@@ -51,27 +63,43 @@ public class TemaController {
 	}
 
 	@PostMapping
-	public ResponseEntity<Tema> postTema(@Valid @RequestBody Tema tema) {
+	public ResponseEntity<Tema> postTema(@Valid @RequestBody Tema tema, Principal principal) {
+		// Com um id existente, o save sobrescreveria outro tema
+		tema.setId(null);
+		tema.setUsuario(usuarioLogado(principal));
 		return ResponseEntity.status(HttpStatus.CREATED).body(temaRepository.save(tema));
 	}
 
 	@PutMapping
-	public ResponseEntity<Tema> putTema(@Valid @RequestBody Tema tema) {
-					
-		return temaRepository.findById(tema.getId())
-				.map(resposta -> {
-					return ResponseEntity.ok().body(temaRepository.save(tema));
-				})
-				.orElse(ResponseEntity.notFound().build());
+	public ResponseEntity<Tema> putTema(@Valid @RequestBody Tema tema, Principal principal) {
+
+		if (tema.getId() == null)
+			return ResponseEntity.badRequest().build();
+
+		Optional<Tema> existente = temaRepository.findById(tema.getId());
+
+		if (existente.isEmpty())
+			return ResponseEntity.notFound().build();
+
+		if (!podeAlterar(existente.get(), principal))
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+
+		existente.get().setDescricao(tema.getDescricao());
+		return ResponseEntity.ok(temaRepository.save(existente.get()));
 
 	}
 
 	/** Um tema com postagens não pode ser apagado (409). */
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteTema(@PathVariable Long id) {
+	public ResponseEntity<Void> deleteTema(@PathVariable Long id, Principal principal) {
 
-		if (!temaRepository.existsById(id))
+		Optional<Tema> existente = temaRepository.findById(id);
+
+		if (existente.isEmpty())
 			return ResponseEntity.notFound().build();
+
+		if (!podeAlterar(existente.get(), principal))
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
 		if (postagemRepository.existsByTemaId(id))
 			return ResponseEntity.status(HttpStatus.CONFLICT).build();
@@ -79,6 +107,17 @@ public class TemaController {
 		temaRepository.deleteById(id);
 
 		return ResponseEntity.noContent().build();
+	}
+
+	/** Quem criou o tema ou a administradora */
+	private boolean podeAlterar(Tema tema, Principal principal) {
+		Usuario logado = usuarioLogado(principal);
+		return logado.getId().equals(tema.getAutorId()) || administracao.ehAdmin(logado);
+	}
+
+	private Usuario usuarioLogado(Principal principal) {
+		return usuarioRepository.findByUsuario(principal.getName())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 	}
 
 }

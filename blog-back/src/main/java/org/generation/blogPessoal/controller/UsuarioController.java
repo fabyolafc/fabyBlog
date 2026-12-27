@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import javax.validation.Valid;
 
+import org.generation.blogPessoal.model.AtualizarPerfilRequest;
 import org.generation.blogPessoal.model.EsqueciSenhaRequest;
 import org.generation.blogPessoal.model.PerfilPublico;
 import org.generation.blogPessoal.model.RedefinirSenhaRequest;
@@ -84,10 +85,9 @@ public class UsuarioController {
 
 	/** Devolve um token novo, porque trocar a senha invalida os anteriores. */
 	@PutMapping("/atualizar")
-	public ResponseEntity<UserLogin> putUsuario(@Valid @RequestBody Usuario usuario, Principal principal) {
-		return usuarioService.atualizarUsuario(usuario, principal.getName())
-			.map(resposta -> ResponseEntity.status(HttpStatus.OK).body(resposta))
-			.orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+	public ResponseEntity<UserLogin> putUsuario(@Valid @RequestBody AtualizarPerfilRequest dados,
+			Principal principal) {
+		return ResponseEntity.ok(usuarioService.atualizarUsuario(dados, principal.getName()));
 	}
 
 	/** Responde sempre 204, exista ou não o cadastro. */

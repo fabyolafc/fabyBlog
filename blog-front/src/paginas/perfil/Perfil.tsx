@@ -10,7 +10,7 @@ import AtualizaUsuario from '../config/AtualizaUsuario';
 import './Perfil.css';
 
 function Perfil() {
-  const { token, userId, header } = useAuth();
+  const { token, userId, admin, header } = useAuth();
   const [user, setUser] = useState<User>({ id: 0, nome: '', usuario: '', senha: '', foto: '' });
   const [editando, setEditando] = useState(false);
   const fechar = useCallback(() => setEditando(false), []);
@@ -35,6 +35,7 @@ function Perfil() {
             <span className="eyebrow">este caderno pertence a</span>
             <h1>{user.nome || <span className="loading-dots">Carregando</span>}</h1>
             <p>{user.usuario}</p>
+            {admin && <p>🔧 Administradora do blog</p>}
           </div>
           <div className="profile-actions">
             <button className="btn btn-outline" onClick={() => setEditando(true)}>

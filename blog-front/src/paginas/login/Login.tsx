@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { TokenState } from '../../store/tokens/tokensReducer';
 import { login } from '../../services/Service';
 import UserLogin from '../../models/UserLogin';
-import { addId, addToken } from '../../store/tokens/actions';
+import { addId, addToken, setAdmin } from '../../store/tokens/actions';
 import { notify } from '../../utils/notify';
 import AuthCover from './AuthCover';
 import './Login.css';
@@ -35,9 +35,10 @@ function Login() {
         if (respUserLogin.token !== '') {
             dispatch(addToken(respUserLogin.token));
             dispatch(addId(respUserLogin.id.toString()));
+            dispatch(setAdmin(respUserLogin.admin === true));
             navigate(destino);
         }
-    }, [respUserLogin.token, respUserLogin.id, dispatch, navigate, destino]);
+    }, [respUserLogin.token, respUserLogin.id, respUserLogin.admin, dispatch, navigate, destino]);
 
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -46,7 +47,10 @@ function Login() {
             await login('/usuarios/logar', userLogin, setRespUserLogin);
             notify.success('Que bom te ver por aqui!');
         } catch (error) {
-            notify.error('Usuário ou senha incorretos.');
+            const status = (error as any)?.response?.status;
+            if (status === 429) notify.error('Muitas tentativas. Espere 15 minutos ou redefina a sua senha.');
+            else if (status === 401) notify.error('Usuário ou senha incorretos.');
+            else notify.error('Não foi possível entrar agora. Tente de novo em instantes.');
         } finally {
             setCarregando(false);
         }

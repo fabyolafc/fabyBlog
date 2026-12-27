@@ -5,6 +5,7 @@ interface UserLogin {
     foto: string;
     senha: string;
     token: string;
+    admin?: boolean;
 }
 
 export default UserLogin;

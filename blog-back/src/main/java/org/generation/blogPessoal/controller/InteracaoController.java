@@ -1,6 +1,7 @@
 package org.generation.blogPessoal.controller;
 
 import java.security.Principal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -14,6 +15,8 @@ import org.generation.blogPessoal.repository.ComentarioRepository;
 import org.generation.blogPessoal.repository.CurtidaRepository;
 import org.generation.blogPessoal.repository.PostagemRepository;
 import org.generation.blogPessoal.repository.UsuarioRepository;
+import org.generation.blogPessoal.seguranca.Administracao;
+import org.generation.blogPessoal.service.LimiteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -33,6 +36,8 @@ import org.springframework.web.server.ResponseStatusException;
 @CrossOrigin(origins = "*", allowedHeaders = "*")
 public class InteracaoController {
 
+	static final int MAX_COMENTARIOS_POR_MINUTO = 6;
+
 	@Autowired
 	private PostagemRepository postagemRepository;
 
@@ -44,6 +49,12 @@ public class InteracaoController {
 
 	@Autowired
 	private ComentarioRepository comentarioRepository;
+
+	@Autowired
+	private LimiteService limiteService;
+
+	@Autowired
+	private Administracao administracao;
 
 	@PutMapping("/postagens/{id}/curtida")
 	public ResponseEntity<Void> curtir(@PathVariable Long id, Principal principal) {
@@ -82,6 +93,10 @@ public class InteracaoController {
 		comentario.setPostagem(postagem(id));
 		comentario.setUsuario(usuarioLogado(principal));
 
+		if (!limiteService.tentar("comentario:" + comentario.getUsuario().getId(), MAX_COMENTARIOS_POR_MINUTO,
+				Duration.ofMinutes(1)))
+			return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(comentarioRepository.save(comentario));
 	}
 
@@ -102,15 +117,17 @@ public class InteracaoController {
 		return ResponseEntity.ok(comentarioRepository.save(comentario));
 	}
 
-	/** Pode apagar quem escreveu o comentário ou a autora da postagem. */
+	/** Pode apagar quem escreveu o comentário, a autora da postagem ou a administradora. */
 	@DeleteMapping("/comentarios/{id}")
 	public ResponseEntity<Void> apagar(@PathVariable Long id, Principal principal) {
 
 		Comentario comentario = comentario(id);
-		Long logado = usuarioLogado(principal).getId();
+		Usuario usuario = usuarioLogado(principal);
+		Long logado = usuario.getId();
 		Usuario autoraDaPostagem = comentario.getPostagem().getUsuario();
 		boolean pode = comentario.getUsuario().getId().equals(logado)
-				|| (autoraDaPostagem != null && autoraDaPostagem.getId().equals(logado));
+				|| (autoraDaPostagem != null && autoraDaPostagem.getId().equals(logado))
+				|| administracao.ehAdmin(usuario);
 
 		if (!pode)
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
