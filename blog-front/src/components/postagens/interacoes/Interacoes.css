@@ -33,6 +33,52 @@
   background: var(--wine-soft);
 }
 
+/* no celular, o botão abre a lista de aplicativos do aparelho */
+.compartilhar {
+  position: relative;
+}
+
+.compartilhar-opcoes {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--card);
+  border: 1.5px solid var(--paper-3);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.compartilhar-opcoes a,
+.compartilhar-opcoes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.compartilhar-opcoes a:hover,
+.compartilhar-opcoes button:hover {
+  background: var(--wine-soft);
+  color: var(--wine);
+}
+
+.compartilhar-opcoes svg {
+  font-size: 1.25rem;
+}
+
 .comentarios {
   margin-top: 28px;
   padding: 26px 28px;

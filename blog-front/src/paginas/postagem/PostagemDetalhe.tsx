@@ -10,6 +10,7 @@ import { formatDate, formatTime, tempoLeitura } from '../../utils/notify';
 import { stickers } from '../../components/postagens/postCard/PostCard';
 import Galeria from '../../components/postagens/galeria/Galeria';
 import Curtir from '../../components/postagens/interacoes/Curtir';
+import Compartilhar from '../../components/postagens/interacoes/Compartilhar';
 import Comentarios from '../../components/postagens/interacoes/Comentarios';
 import Avatar from '../../components/ui/Avatar';
 import { TextoFormatado } from '../../utils/formatacao';
@@ -99,6 +100,7 @@ function PostagemDetalhe() {
                     <footer className="leitura-fim">
                         <span className="hand">fim ✿</span>
                         <Curtir post={post} />
+                        <Compartilhar post={post} />
                         {(souAutora || admin) && (
                             <div className="leitura-acoes">
                                 {souAutora && (

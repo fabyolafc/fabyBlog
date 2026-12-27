@@ -68,7 +68,7 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
 - 🪪 **Perfil público** de cada autora, sem mostrar o e-mail
 - 🔔 **Notificações** quando alguém curte ou comenta a sua postagem
-- 🔗 **Prévia ao compartilhar** o link de uma postagem, com título, resumo e foto
+- 🔗 **Compartilhamento** pelo WhatsApp, LinkedIn ou link copiado, com prévia de título, resumo e foto
 - 🗑️ **Exclusão da própria conta**, com postagens, fotos, comentários e curtidas
 - 🌙 **Modo noturno** (o site lembra a sua escolha)
 - 📱 **Totalmente responsivo**, com página 404 personalizada, toasts e estados de carregamento

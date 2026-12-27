@@ -12,6 +12,7 @@ import { ehVideo, urlMidia } from '../../../utils/midia';
 import { textoPuro } from '../../../utils/formatacao';
 import Avatar from '../../ui/Avatar';
 import Curtir from '../interacoes/Curtir';
+import Compartilhar from '../interacoes/Compartilhar';
 import './PostCard.css';
 
 export const stickers = ['sticky-yellow', 'sticky-pink', 'sticky-green', 'sticky-blue'];
@@ -77,6 +78,7 @@ function PostCard({ post, index = 0 }: PostCardProps) {
                     >
                         <ChatBubbleOutlineIcon /> {post.comentarios || 0}
                     </Link>
+                    <Compartilhar post={post} compacto />
                 </div>
             </div>
 
