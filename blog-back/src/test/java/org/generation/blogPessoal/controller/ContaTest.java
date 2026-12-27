@@ -11,6 +11,7 @@ import org.generation.blogPessoal.model.Midia;
 import org.generation.blogPessoal.model.Usuario;
 import org.generation.blogPessoal.repository.MidiaRepository;
 import org.generation.blogPessoal.repository.PostagemRepository;
+import org.generation.blogPessoal.repository.RedefinicaoSenhaRepository;
 import org.generation.blogPessoal.repository.TemaRepository;
 import org.generation.blogPessoal.repository.UsuarioRepository;
 import org.generation.blogPessoal.service.UsuarioService;
@@ -53,6 +54,8 @@ public class ContaTest {
 	@Autowired
 	private MidiaRepository midiaRepository;
 	@Autowired
+	private RedefinicaoSenhaRepository redefinicaoRepository;
+	@Autowired
 	private JdbcTemplate jdbc;
 
 	private TestRestTemplate ana;
@@ -71,6 +74,7 @@ public class ContaTest {
 
 	@AfterEach
 	void limpar() {
+		redefinicaoRepository.deleteAll(); // outros testes podem deixar pedidos abertos
 		postagemRepository.deleteAll();
 		midiaRepository.deleteAll();
 		temaRepository.deleteAll();
@@ -164,6 +168,7 @@ public class ContaTest {
 		status(ana, HttpMethod.PUT, daBia + "/curtida", null);
 		status(bia, HttpMethod.PUT, daAna + "/curtida", null);
 		rest.postForEntity("/usuarios/esqueci-senha", Map.of("usuario", ANA), Void.class);
+		assertEquals(1, linhas("tb_redefinicoes_senha"));
 
 		String url = "/usuarios/eu/excluir";
 		assertEquals(401, status(rest, HttpMethod.POST, url, Map.of("senha", SENHA)));
