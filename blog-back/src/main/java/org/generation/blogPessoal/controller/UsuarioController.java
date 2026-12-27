@@ -9,6 +9,7 @@ import javax.validation.Valid;
 
 import org.generation.blogPessoal.model.AtualizarPerfilRequest;
 import org.generation.blogPessoal.model.EsqueciSenhaRequest;
+import org.generation.blogPessoal.model.ExcluirContaRequest;
 import org.generation.blogPessoal.model.PerfilPublico;
 import org.generation.blogPessoal.model.RedefinirSenhaRequest;
 import org.generation.blogPessoal.model.UserLogin;
@@ -57,6 +58,13 @@ public class UsuarioController {
 		return usuarioRepository.findByUsuario(principal.getName())
 			.map(resposta -> ResponseEntity.ok(resposta))
 			.orElse(ResponseEntity.notFound().build());
+	}
+
+	/** POST com a senha no corpo, que alguns servidores descartam em um DELETE. */
+	@PostMapping("/eu/excluir")
+	public ResponseEntity<Void> excluirConta(@Valid @RequestBody ExcluirContaRequest pedido, Principal principal) {
+		usuarioService.excluirConta(principal.getName(), pedido.getSenha());
+		return ResponseEntity.noContent().build();
 	}
 
 	/** Perfil público: não mostra o e-mail */

@@ -7,6 +7,9 @@ import java.util.Optional;
 import org.generation.blogPessoal.model.AtualizarPerfilRequest;
 import org.generation.blogPessoal.model.UserLogin;
 import org.generation.blogPessoal.model.Usuario;
+import org.generation.blogPessoal.repository.MidiaRepository;
+import org.generation.blogPessoal.repository.RedefinicaoSenhaRepository;
+import org.generation.blogPessoal.repository.TemaRepository;
 import org.generation.blogPessoal.repository.UsuarioRepository;
 import org.generation.blogPessoal.seguranca.Administracao;
 import org.generation.blogPessoal.seguranca.TokenService;
@@ -14,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -50,6 +54,15 @@ public class UsuarioService {
 
 	@Autowired
 	private Administracao administracao;
+
+	@Autowired
+	private TemaRepository temaRepository;
+
+	@Autowired
+	private MidiaRepository midiaRepository;
+
+	@Autowired
+	private RedefinicaoSenhaRepository redefinicaoRepository;
 
 	private static final int MAX_TENTATIVAS = 10;
 	private static final Duration BLOQUEIO = Duration.ofMinutes(15);
@@ -121,6 +134,27 @@ public class UsuarioService {
 
 		return sessao(usuarioRepository.save(usuario));
 
+	}
+
+	/** Apaga a conta com suas postagens, fotos, vídeos, comentários, curtidas e avisos. */
+	@Transactional
+	public void excluirConta(String emailLogado, String senha) {
+
+		Usuario usuario = usuarioRepository.findByUsuario(emailLogado)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+
+		// Com o e-mail livre, outra pessoa poderia se cadastrar com ele e administrar o blog
+		if (administracao.ehAdmin(usuario))
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+
+		conferirSenhaAtual(usuario, senha);
+
+		temaRepository.retirarDona(usuario.getId());
+		redefinicaoRepository.findByUsuarioId(usuario.getId()).ifPresent(redefinicaoRepository::delete);
+		midiaRepository.deleteAll(midiaRepository.findAllByAutorIdAndPostagemIsNull(usuario.getId()));
+
+		// As postagens vão em cascata; comentários, curtidas e avisos, o próprio banco apaga
+		usuarioRepository.delete(usuario);
 	}
 
 	/** 409 = senha atual errada (401 encerraria a sessão no front-end) */

@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import AtualizaUsuario from './AtualizaUsuario';
+import ExcluirConta from './ExcluirConta';
 import './Config.css';
 
 function Config() {
@@ -21,6 +22,7 @@ function Config() {
                     <span className="tape" aria-hidden="true" />
                     <AtualizaUsuario onSaved={() => navigate('/perfil')} onCancel={() => navigate('/perfil')} />
                 </div>
+                <ExcluirConta />
             </div>
         </section>
     );

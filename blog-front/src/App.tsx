@@ -19,6 +19,7 @@ import Perfil from './paginas/perfil/Perfil';
 import Config from './paginas/config/Config';
 import PostagemDetalhe from './paginas/postagem/PostagemDetalhe';
 import Autor from './paginas/autor/Autor';
+import Notificacoes from './paginas/notificacoes/Notificacoes';
 import NaoEncontrada from './paginas/naoEncontrada/NaoEncontrada';
 import store from './store/store';
 
@@ -47,6 +48,7 @@ function App() {
             <Route path="/config" element={<Config />} />
             <Route path="/postagem/:id" element={<PostagemDetalhe />} />
             <Route path="/autor/:id" element={<Autor />} />
+            <Route path="/notificacoes" element={<Notificacoes />} />
             <Route path="*" element={<NaoEncontrada />} />
           </Routes>
         </main>

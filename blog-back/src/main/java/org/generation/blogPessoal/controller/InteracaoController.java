@@ -17,6 +17,7 @@ import org.generation.blogPessoal.repository.PostagemRepository;
 import org.generation.blogPessoal.repository.UsuarioRepository;
 import org.generation.blogPessoal.seguranca.Administracao;
 import org.generation.blogPessoal.service.LimiteService;
+import org.generation.blogPessoal.service.NotificacaoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -54,6 +55,9 @@ public class InteracaoController {
 	private LimiteService limiteService;
 
 	@Autowired
+	private NotificacaoService notificacaoService;
+
+	@Autowired
 	private Administracao administracao;
 
 	@PutMapping("/postagens/{id}/curtida")
@@ -65,6 +69,7 @@ public class InteracaoController {
 		if (!curtidaRepository.existsByPostagemIdAndUsuarioId(id, usuario.getId())) {
 			try {
 				curtidaRepository.saveAndFlush(new Curtida(postagem, usuario));
+				notificacaoService.avisarCurtida(postagem, usuario);
 			} catch (DataIntegrityViolationException e) {
 				// dois cliques ao mesmo tempo: a curtida já foi registrada
 			}
@@ -74,7 +79,9 @@ public class InteracaoController {
 
 	@DeleteMapping("/postagens/{id}/curtida")
 	public ResponseEntity<Void> descurtir(@PathVariable Long id, Principal principal) {
-		curtidaRepository.descurtir(id, usuarioLogado(principal).getId());
+		Long usuarioId = usuarioLogado(principal).getId();
+		curtidaRepository.descurtir(id, usuarioId);
+		notificacaoService.desfazerCurtida(id, usuarioId);
 		return ResponseEntity.noContent().build();
 	}
 
@@ -97,7 +104,9 @@ public class InteracaoController {
 				Duration.ofMinutes(1)))
 			return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(comentarioRepository.save(comentario));
+		Comentario salvo = comentarioRepository.save(comentario);
+		notificacaoService.avisarComentario(salvo);
+		return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
 	}
 
 	/** Só quem escreveu pode editar; a autora da postagem pode apenas apagar. */

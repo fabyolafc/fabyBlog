@@ -15,6 +15,8 @@ public interface MidiaRepository extends JpaRepository<Midia, String> {
 	/** Arquivos enviados que nunca chegaram a ser publicados */
 	List<Midia> findAllByAutorIdAndPostagemIsNullAndCriadaEmBefore(Long autorId, LocalDateTime limite);
 
+	List<Midia> findAllByAutorIdAndPostagemIsNull(Long autorId);
+
 	@Query("select coalesce(sum(m.tamanho), 0) from Midia m where m.autorId = :autorId")
 	long espacoUsado(@Param("autorId") Long autorId);
 

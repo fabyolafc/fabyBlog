@@ -9,6 +9,7 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import { addId, addToken } from '../../../store/tokens/actions';
 import { TokenState } from '../../../store/tokens/tokensReducer';
 import { notify } from '../../../utils/notify';
+import Sino from './Sino';
 import ThemeToggle from '../../ui/ThemeToggle';
 import './Navbar.css';
 
@@ -79,6 +80,7 @@ function Navbar() {
                 </nav>
 
                 <div className="navbar-tools">
+                    {logado && <Sino />}
                     <ThemeToggle />
                     <button
                         className="navbar-toggle"

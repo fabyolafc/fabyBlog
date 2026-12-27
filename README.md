@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/fabyolafc/fabyBlog/actions/workflows/testes.yml"><img src="https://github.com/fabyolafc/fabyBlog/actions/workflows/testes.yml/badge.svg?branch=main" alt="Testes"/></a>
   <img src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white" alt="Java 17"/>
   <img src="https://img.shields.io/badge/Spring_Boot-2.6-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot"/>
   <img src="https://img.shields.io/badge/React-17-61DAFB?logo=react&logoColor=white" alt="React 17"/>
@@ -29,6 +30,10 @@
 | Início | Temas |
 | :---: | :---: |
 | <img src="docs/home.png" alt="Página inicial" width="440"/> | <img src="docs/temas.png" alt="Mural de temas" width="440"/> |
+
+| Leitura | Notificações |
+| :---: | :---: |
+| <img src="docs/postagem.png" alt="Postagem com foto e texto formatado" width="440"/> | <img src="docs/notificacoes.png" alt="Notificações de curtidas e comentários" width="440"/> |
 
 <p align="center">
   <img src="docs/perfil.png" alt="Perfil" width="700"/>
@@ -62,6 +67,9 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 - 🚦 **Limites** de tentativas de login e de comentários por minuto
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
 - 🪪 **Perfil público** de cada autora, sem mostrar o e-mail
+- 🔔 **Notificações** quando alguém curte ou comenta a sua postagem
+- 🔗 **Prévia ao compartilhar** o link de uma postagem, com título, resumo e foto
+- 🗑️ **Exclusão da própria conta**, com postagens, fotos, comentários e curtidas
 - 🌙 **Modo noturno** (o site lembra a sua escolha)
 - 📱 **Totalmente responsivo**, com página 404 personalizada, toasts e estados de carregamento
 

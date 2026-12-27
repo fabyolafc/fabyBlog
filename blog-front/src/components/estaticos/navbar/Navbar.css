@@ -171,3 +171,38 @@
     padding: 10px;
   }
 }
+
+.sino {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--paper-3);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.sino:hover,
+.sino.active {
+  color: var(--wine);
+  border-color: var(--wine);
+}
+
+.sino-total {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--wine);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 19px;
+  text-align: center;
+}

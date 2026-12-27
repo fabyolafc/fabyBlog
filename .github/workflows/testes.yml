@@ -1,0 +1,55 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  back-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: blog-back
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Testes da API
+        run: mvn -B -ntp test
+
+  front-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: blog-front
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: yarn
+          cache-dependency-path: blog-front/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - name: Tipos
+        run: yarn tsc --noEmit -p .
+      - name: Testes das telas
+        run: yarn test --watchAll=false
+      - name: Testes da prévia de links
+        run: node --test netlify/previa.test.mjs
+      - name: Compilação de produção
+        run: yarn build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider

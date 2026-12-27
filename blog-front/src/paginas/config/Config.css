@@ -7,3 +7,19 @@
   color: var(--ink-faint);
   cursor: not-allowed;
 }
+
+.excluir-conta {
+  margin-top: 28px;
+  padding: 24px 28px;
+  background: var(--card);
+  border: 1.5px dashed #b23a3a;
+  border-radius: var(--radius);
+}
+
+.excluir-conta h2 {
+  font-size: 1.4rem;
+}
+
+.excluir-conta p {
+  color: var(--ink-soft);
+}
