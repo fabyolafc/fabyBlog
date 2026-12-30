@@ -24,6 +24,14 @@ export function formatDate(data?: string) {
     return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+/** 30/12/2026, para espaços pequenos como os cartões */
+export function formatDataCurta(data?: string) {
+    if (!data) return '';
+    const d = new Date(data);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
 export function formatTime(data?: string) {
     if (!data) return '';
     const d = new Date(data);

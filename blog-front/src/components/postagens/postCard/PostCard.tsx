@@ -7,7 +7,7 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import Postagem from '../../../models/Postagem';
 import { TokenState } from '../../../store/tokens/tokensReducer';
-import { formatDate, tempoLeitura } from '../../../utils/notify';
+import { formatDataCurta, tempoLeitura } from '../../../utils/notify';
 import { ehVideo, urlMidia } from '../../../utils/midia';
 import { textoPuro } from '../../../utils/formatacao';
 import Avatar from '../../ui/Avatar';
@@ -33,15 +33,15 @@ function PostCard({ post, index = 0 }: PostCardProps) {
     const link = `/postagem/${post.id}`;
 
     return (
-        <article className="post-card" style={{ ['--tilt' as any]: `${index % 2 === 0 ? -0.6 : 0.6}deg` }}>
+        <article className={`post-card ${capa ? '' : 'post-card-texto'}`} style={{ ['--tilt' as any]: `${index % 2 === 0 ? -0.6 : 0.6}deg` }}>
             <span className="tape" aria-hidden="true" />
 
             <header className="post-card-head">
                 {post.tema?.descricao && (
-                    <span className={`post-tag ${sticker}`}>#{post.tema.descricao}</span>
+                    <span className={`post-tag ${sticker}`} title={post.tema.descricao}>#{post.tema.descricao}</span>
                 )}
                 <time className="post-date" dateTime={post.data}>
-                    {formatDate(post.data)}
+                    {formatDataCurta(post.data)}
                     {post.editadaEm && ' · editado'}
                 </time>
             </header>
